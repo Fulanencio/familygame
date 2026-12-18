@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pulso Diario — Súper Familia Game</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✨</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -98,12 +99,13 @@
       padding: 10px 16px; border-radius: 10px; font-weight: 600;
       font-size: 0.92rem; cursor: pointer; transition: 0.15s; width: 100%;
     }
-    .btn:hover { background: var(--primary-hover); }
+    .btn:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
     .btn-sm { padding: 6px 12px; font-size: 0.82rem; width: auto; }
     .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
-    .btn-outline:hover { background: #f1f5f9; }
+    .btn-outline:hover:not(:disabled) { background: #f1f5f9; }
     .btn-danger { background: #ef4444; }
-    .btn-danger:hover { background: #dc2626; }
+    .btn-danger:hover:not(:disabled) { background: #dc2626; }
 
     /* Badges por tipo */
     .type-badge {
@@ -161,7 +163,6 @@
       display: flex; flex-direction: column; gap: 6px;
     }
     .response-item:first-child { border-top: none; }
-    .response-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .response-author { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9rem; }
 
     /* Calendario */
@@ -191,6 +192,7 @@
       display: flex; align-items: center; justify-content: space-between;
       padding: 10px 0; border-top: 1px solid var(--border); gap: 8px; flex-wrap: wrap;
     }
+    .user-actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .hidden { display: none !important; }
     .muted { color: var(--muted); font-size: 0.86rem; }
@@ -216,7 +218,7 @@
         <input id="login-user" type="text" placeholder="Ej: admin" required autocomplete="username" />
         <label for="login-pass">Contraseña</label>
         <input id="login-pass" type="password" placeholder="••••••••" required autocomplete="current-password" />
-        <button type="submit" class="btn">Entrar</button>
+        <button id="login-submit" type="submit" class="btn">Entrar</button>
       </form>
       <p id="setup-hint" class="muted" style="margin-top: 14px; font-size: 0.78rem;">
         Primer acceso admin: <b>admin</b> / <b>admin123</b>
@@ -307,7 +309,10 @@
 
       <!-- Gestión de Usuarios -->
       <div class="card">
-        <h3 style="margin-bottom: 10px;">👥 Gestionar usuarios</h3>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+          <h3 id="admin-user-form-title">👥 Crear usuario</h3>
+          <button id="cancel-edit-user-btn" class="btn btn-outline btn-sm hidden" type="button">Cancelar edición</button>
+        </div>
         <form id="admin-user-form">
           <div class="row-2">
             <div>
@@ -325,8 +330,8 @@
               <input id="u-username" type="text" placeholder="ana" required />
             </div>
             <div>
-              <label for="u-password">Contraseña</label>
-              <input id="u-password" type="text" placeholder="clave123" required />
+              <label id="u-password-label" for="u-password">Contraseña</label>
+              <input id="u-password" type="password" placeholder="clave123" required />
             </div>
           </div>
           <div class="row-2">
@@ -342,9 +347,27 @@
               </select>
             </div>
           </div>
-          <button type="submit" class="btn">Crear / Actualizar usuario</button>
+          <button id="admin-user-submit" type="submit" class="btn">Crear usuario</button>
         </form>
         <div id="admin-users-list" style="margin-top: 14px;"></div>
+      </div>
+
+      <!-- Cambio rápido de contraseña -->
+      <div class="card">
+        <h3 style="margin-bottom: 10px;">🔑 Cambiar contraseña de un usuario</h3>
+        <form id="admin-password-form">
+          <div class="row-2">
+            <div>
+              <label for="pw-user-select">Usuario</label>
+              <select id="pw-user-select" required></select>
+            </div>
+            <div>
+              <label for="pw-new-value">Nueva contraseña</label>
+              <input id="pw-new-value" type="password" placeholder="Mínimo 4 caracteres" minlength="4" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-outline">Actualizar contraseña</button>
+        </form>
       </div>
     </section>
   </div>
@@ -355,7 +378,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
     import {
-      getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc, collection
+      getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection
     } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -393,6 +416,7 @@
     ];
 
     let currentUser = null;
+    let editingUsername = null;
     let allUsers = {};
     let allChallenges = {};
     let activeDate = getTodayStr();
@@ -412,7 +436,8 @@
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.remove("hidden");
-      setTimeout(() => el.classList.add("hidden"), 2600);
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2600);
     }
 
     function compressImageToBase64(file, maxWidth = 700, quality = 0.65) {
@@ -443,10 +468,11 @@
     }
 
     async function ensureDefaultAdmin() {
-      const snap = await getDocs(collection(db, COL_USERS));
-      if (snap.empty) {
+      const adminRef = doc(db, COL_USERS, "admin");
+      const snap = await getDoc(adminRef);
+      if (!snap.exists()) {
         const passHash = await hashPassword("admin123");
-        await setDoc(doc(db, COL_USERS, "admin"), {
+        await setDoc(adminRef, {
           username: "admin",
           name: "Admin",
           initials: "AD",
@@ -471,9 +497,14 @@
     document.getElementById("login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const errEl = document.getElementById("login-error");
+      const submitBtn = document.getElementById("login-submit");
       errEl.classList.add("hidden");
+
       const username = document.getElementById("login-user").value.trim().toLowerCase();
       const pass = document.getElementById("login-pass").value;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Entrando...";
 
       try {
         await ensureDefaultAdmin();
@@ -495,14 +526,18 @@
         await enterApp();
       } catch (err) {
         console.error(err);
-        errEl.textContent = "Error al conectar con Firestore. Comprueba que Firestore esté creado y las reglas publicadas.";
+        errEl.textContent = `Error (${err.code || "red"}): comprueba Firestore y sus reglas.`;
         errEl.classList.remove("hidden");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Entrar";
       }
     });
 
     document.getElementById("logout-btn").addEventListener("click", () => {
       localStorage.removeItem("pulso_session");
       currentUser = null;
+      resetUserForm();
       document.getElementById("app-view").classList.add("hidden");
       document.getElementById("login-view").classList.remove("hidden");
     });
@@ -550,6 +585,7 @@
         });
         if (tab === "calendario") renderCalendar();
         if (tab === "hoy") renderChallenge();
+        if (tab === "admin") renderAdminUsers();
       });
     });
 
@@ -589,7 +625,7 @@
         const userList = Object.values(allUsers);
         const selected = myResp ? myResp.text : "";
         bodyHtml += `<div class="vote-grid">` + userList.map(u => `
-          <button type="button" class="vote-option ${selected === u.username ? "selected" : ""}" data-vote="${u.username}">
+          <button type="button" class="vote-option ${selected === u.username ? "selected" : ""}" data-vote="${escapeHtml(u.username)}">
             <span class="avatar" style="background:${u.color}">${escapeHtml(u.initials)}</span>
             <span>${escapeHtml(u.name)}</span>
           </button>
@@ -799,40 +835,105 @@
 
     document.getElementById("admin-challenge-form").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
       const dateStr = document.getElementById("ch-date").value;
       const type = document.getElementById("ch-type").value;
       const prompt = document.getElementById("ch-prompt").value.trim();
-      const existing = allChallenges[dateStr] || { responses: {} };
-      const data = { type, prompt, responses: existing.responses || {} };
-      await setDoc(doc(db, COL_CHALLENGES, dateStr), data);
-      allChallenges[dateStr] = data;
-      showToast(`Reto guardado para ${dateStr}`);
-      renderCalendar();
-      if (activeDate === dateStr) renderChallenge();
+
+      if (!dateStr || !prompt) {
+        showToast("Rellena la fecha y el enunciado");
+        return;
+      }
+
+      btn.disabled = true;
+      const prevText = btn.textContent;
+      btn.textContent = "Guardando...";
+
+      try {
+        const existing = allChallenges[dateStr] || { responses: {} };
+        const data = { type, prompt, responses: existing.responses || {} };
+        await setDoc(doc(db, COL_CHALLENGES, dateStr), data);
+        allChallenges[dateStr] = data;
+        showToast(`Reto guardado para ${dateStr}`);
+        renderCalendar();
+        if (activeDate === dateStr) renderChallenge();
+      } catch (err) {
+        console.error("Error guardando reto:", err);
+        showToast(`Error (${err.code || "firestore"}): ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = prevText;
+      }
     });
+
+    function resetUserForm() {
+      editingUsername = null;
+      const form = document.getElementById("admin-user-form");
+      form.reset();
+      document.getElementById("u-username").disabled = false;
+      document.getElementById("u-password").required = true;
+      document.getElementById("u-password").placeholder = "clave123";
+      document.getElementById("u-password-label").textContent = "Contraseña";
+      document.getElementById("admin-user-form-title").textContent = "👥 Crear usuario";
+      document.getElementById("admin-user-submit").textContent = "Crear usuario";
+      document.getElementById("cancel-edit-user-btn").classList.add("hidden");
+    }
+
+    document.getElementById("cancel-edit-user-btn").addEventListener("click", resetUserForm);
 
     document.getElementById("admin-user-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const username = document.getElementById("u-username").value.trim().toLowerCase();
+      const username = (editingUsername || document.getElementById("u-username").value).trim().toLowerCase();
       const name = document.getElementById("u-name").value.trim();
       const initials = document.getElementById("u-initials").value.trim().toUpperCase().slice(0, 2);
       const pass = document.getElementById("u-password").value;
       const color = document.getElementById("u-color").value;
       const role = document.getElementById("u-role").value;
 
-      const passHash = await hashPassword(pass);
+      const existing = allUsers[username];
+      if (!existing && !pass) {
+        showToast("Introduce una contraseña para el nuevo usuario");
+        return;
+      }
+
+      const passHash = pass ? await hashPassword(pass) : existing.passHash;
       const userObj = { username, name, initials, color, role, passHash };
       await setDoc(doc(db, COL_USERS, username), userObj);
       allUsers[username] = userObj;
-      e.target.reset();
-      showToast(`Usuario @${username} guardado`);
+
+      if (currentUser && currentUser.username === username) {
+        currentUser = userObj;
+        document.getElementById("header-name").textContent = currentUser.name;
+        const av = document.getElementById("header-avatar");
+        av.textContent = currentUser.initials;
+        av.style.background = currentUser.color;
+      }
+
+      const wasEditing = !!editingUsername;
+      resetUserForm();
+      showToast(wasEditing ? `Usuario @${username} actualizado` : `Usuario @${username} creado`);
       renderAdminUsers();
       renderCalendar();
     });
 
+    document.getElementById("admin-password-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const uname = document.getElementById("pw-user-select").value;
+      const newPass = document.getElementById("pw-new-value").value;
+      if (!uname || !allUsers[uname]) return;
+
+      const passHash = await hashPassword(newPass);
+      await updateDoc(doc(db, COL_USERS, uname), { passHash });
+      allUsers[uname].passHash = passHash;
+      document.getElementById("pw-new-value").value = "";
+      showToast(`Contraseña actualizada para @${uname}`);
+    });
+
     function renderAdminUsers() {
       const list = document.getElementById("admin-users-list");
-      list.innerHTML = Object.values(allUsers).map(u => `
+      const users = Object.values(allUsers);
+
+      list.innerHTML = users.map(u => `
         <div class="user-row">
           <div style="display:flex; align-items:center; gap:8px;">
             <span class="avatar" style="background:${u.color}">${escapeHtml(u.initials)}</span>
@@ -841,17 +942,51 @@
               <div class="muted" style="font-size:0.75rem;">${u.role === "admin" ? "Administrador" : "Miembro"}</div>
             </div>
           </div>
-          ${u.username !== currentUser.username
-            ? `<button class="btn btn-danger btn-sm" data-del-user="${u.username}">Eliminar</button>`
-            : `<span class="muted" style="font-size:0.75rem;">Tú</span>`}
+          <div class="user-actions">
+            <button class="btn btn-outline btn-sm" type="button" data-edit-user="${escapeHtml(u.username)}">Editar / Contraseña</button>
+            ${u.username !== currentUser.username
+              ? `<button class="btn btn-danger btn-sm" type="button" data-del-user="${escapeHtml(u.username)}">Eliminar</button>`
+              : `<span class="muted" style="font-size:0.75rem; align-self:center;">Tú</span>`}
+          </div>
         </div>
       `).join("");
+
+      const pwSelect = document.getElementById("pw-user-select");
+      const prevSelected = pwSelect.value;
+      pwSelect.innerHTML = users.map(u =>
+        `<option value="${escapeHtml(u.username)}">${escapeHtml(u.name)} (@${escapeHtml(u.username)})</option>`
+      ).join("");
+      if (prevSelected && allUsers[prevSelected]) pwSelect.value = prevSelected;
+
+      list.querySelectorAll("[data-edit-user]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const uname = btn.dataset.editUser;
+          const u = allUsers[uname];
+          if (!u) return;
+          editingUsername = uname;
+          document.getElementById("u-name").value = u.name;
+          document.getElementById("u-initials").value = u.initials;
+          document.getElementById("u-username").value = u.username;
+          document.getElementById("u-username").disabled = true;
+          document.getElementById("u-password").value = "";
+          document.getElementById("u-password").required = false;
+          document.getElementById("u-password").placeholder = "Dejar vacío para mantener la actual";
+          document.getElementById("u-password-label").textContent = "Nueva contraseña (opcional)";
+          document.getElementById("u-color").value = u.color || "#0ea5e9";
+          document.getElementById("u-role").value = u.role || "member";
+          document.getElementById("admin-user-form-title").textContent = `✏️ Editando a @${uname}`;
+          document.getElementById("admin-user-submit").textContent = "Guardar cambios";
+          document.getElementById("cancel-edit-user-btn").classList.remove("hidden");
+          document.getElementById("admin-user-form").scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      });
 
       list.querySelectorAll("[data-del-user]").forEach(btn => {
         btn.addEventListener("click", async () => {
           const uname = btn.dataset.delUser;
           await deleteDoc(doc(db, COL_USERS, uname));
           delete allUsers[uname];
+          if (editingUsername === uname) resetUserForm();
           showToast(`Usuario @${uname} eliminado`);
           renderAdminUsers();
         });
