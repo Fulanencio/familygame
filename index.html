@@ -523,6 +523,7 @@
         <span id="active-date-label" style="font-weight:800; font-size:0.95rem;"></span>
         <button id="back-today-btn" class="btn btn-outline btn-sm hidden">Volver a hoy</button>
       </div>
+      <div id="pending-banner" class="muted" style="margin-bottom:10px"></div>
       <div id="challenge-container"></div>
     </section>
 
@@ -914,7 +915,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
     import {
-      getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection
+      initializeFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, onSnapshot, query, where, documentId, limit
     } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -931,7 +932,31 @@
     const COL_CHALLENGES = "pulso_challenges";
 
     const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+    const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+
+    const T = (p, ms = 12000) => Promise.race([p, new Promise((_, no) => setTimeout(() => no({ code: "timeout" }), ms))]);
+    function explain(e) {
+      const c = (e && e.code) || "";
+      if (c === "insecure") return "Abre la app desde https:// o localhost para poder iniciar sesión.";
+      if (c === "permission-denied") return "Firestore rechaza el acceso: revisa las reglas de seguridad.";
+      if (["timeout", "unavailable", "not-found", "failed-precondition"].includes(c))
+        return "No hay conexión con Firestore. Comprueba que la base de datos está creada y que tienes internet.";
+      return `Error (${c || "desconocido"}): ${(e && e.message) || e}`;
+    }
+    // Contraseñas: PBKDF2 con sal. Las antiguas (SHA-256) siguen valiendo y se migran al entrar.
+    const toHex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+    async function pbkdf2(pass, salt) {
+      const enc = new TextEncoder();
+      const k = await crypto.subtle.importKey("raw", enc.encode(pass), "PBKDF2", false, ["deriveBits"]);
+      return toHex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc.encode(salt), iterations: 150000 }, k, 256));
+    }
+    async function makeCreds(pass) {
+      const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+      return { salt, passHash: await pbkdf2(pass, salt) };
+    }
+    async function checkPass(u, pass) {
+      return u.salt ? (await pbkdf2(pass, u.salt)) === u.passHash : (await hashPassword(pass)) === u.passHash;
+    }
 
     const TYPE_META = {
       quien:    { label: "¿Quién de nosotros?", cls: "bg-quien",    color: "#e11d74" },
@@ -1204,7 +1229,7 @@
       img.src = imgSrc;
     }
 
-    function compressImageToBase64(file, maxWidth = 760, quality = 0.68) {
+    function compressImageToBase64(file, maxWidth = 640, quality = 0.7) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = e => {
@@ -1215,7 +1240,9 @@
             canvas.width = img.width * scale;
             canvas.height = img.height * scale;
             canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
+            let q = quality, out;
+            do { out = canvas.toDataURL("image/jpeg", q); q -= 0.08; } while (out.length > 110000 && q > 0.3);
+            resolve(out);
           };
           img.onerror = reject;
           img.src = e.target.result;
@@ -1625,29 +1652,75 @@
     async function ensureDefaultAdmin() {
       const adminRef = doc(db, COL_USERS, "admin");
       const snap = await getDoc(adminRef);
-      if (!snap.exists()) {
-        const passHash = await hashPassword("admin123");
+      if (!snap.exists() && (await getDocs(query(collection(db, COL_USERS), limit(1)))).empty) {
+        const creds = await makeCreds("admin123");
         await setDoc(adminRef, {
           username: "admin",
           name: "Admin",
           initials: "AD",
           color: "#4f46e5",
           role: "admin",
-          passHash,
+          ...creds,
           avatar: defaultAvatar("#4f46e5")
         });
       }
     }
 
+    let unsubs = {};
+    const fmtDay = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
+
+    function listen(key, q, onData) {
+      return new Promise((resolve, reject) => {
+        let first = true;
+        if (unsubs[key]) unsubs[key]();
+        unsubs[key] = onSnapshot(q, snap => {
+          onData(snap);
+          if (first) { first = false; resolve(); } else refreshView();
+        }, err => { if (first) { first = false; reject(err); } else showToast(explain(err)); });
+      });
+    }
+    function watchChallenges() {
+      const w = new Date(); w.setDate(w.getDate() - 90);
+      const month = fmtDay(new Date(calCursor.getFullYear(), calCursor.getMonth(), 1));
+      const cutoff = month < fmtDay(w) ? month : fmtDay(w);
+      return listen("challenges", query(collection(db, COL_CHALLENGES), where(documentId(), ">=", cutoff)), snap =>
+        snap.docChanges().forEach(c => { if (c.type === "removed") delete allChallenges[c.doc.id]; else allChallenges[c.doc.id] = c.doc.data(); }));
+    }
     async function loadData() {
-      const [uSnap, cSnap] = await Promise.all([
-        getDocs(collection(db, COL_USERS)),
-        getDocs(collection(db, COL_CHALLENGES))
+      await Promise.all([
+        listen("users", collection(db, COL_USERS), snap => { allUsers = {}; snap.forEach(d => { allUsers[d.id] = d.data(); }); }),
+        watchChallenges()
       ]);
-      allUsers = {};
-      uSnap.forEach(docSnap => { allUsers[docSnap.id] = docSnap.data(); });
-      allChallenges = {};
-      cSnap.forEach(docSnap => { allChallenges[docSnap.id] = docSnap.data(); });
+    }
+    function getCh(d) {   // reto sorpresa: si hoy no hay nada programado, se propone una idea
+      if (allChallenges[d]) return allChallenges[d];
+      if (d !== getTodayStr()) return null;
+      const h = [...d].reduce((acc, c) => (acc * 31 + c.charCodeAt(0)) >>> 0, 7);
+      return { ...IDEAS[h % IDEAS.length], responses: {}, auto: true };
+    }
+    function updatePending() {
+      const el = document.getElementById("pending-banner"), ch = getCh(activeDate);
+      if (!el) return;
+      if (!ch || activeDate !== getTodayStr()) { el.textContent = ""; return; }
+      const done = ch.responses || {};
+      const missing = Object.values(allUsers).filter(u => !done[u.username]).map(u => u.name);
+      el.textContent = missing.length ? `Faltan por participar: ${missing.join(", ")}` : "🎉 ¡Hoy ha participado toda la familia!";
+    }
+    function refreshView() {
+      if (!currentUser) return;
+      if (!allUsers[currentUser.username]) { document.getElementById("logout-btn").click(); return; }
+      currentUser = allUsers[currentUser.username];
+      updateHeaderUser();
+      const tab = ["hoy", "calendario", "ranking", "perfil", "admin"].find(t => !document.getElementById("tab-" + t).classList.contains("hidden"));
+      if (tab === "hoy") {
+        const a = document.activeElement;   // no pisar lo que alguien está escribiendo o subiendo
+        const typing = a && a.closest("#challenge-container") && /INPUT|TEXTAREA/.test(a.tagName) && a.value;
+        const file = document.querySelector("#challenge-container input[type=file]");
+        if (!typing && !(file && file.files.length)) renderChallenge(); else updatePending();
+      }
+      if (tab === "calendario") renderCalendar();
+      if (tab === "ranking") renderRankingTab();
+      if (tab === "admin") renderAdminUsers();
     }
 
     document.getElementById("login-form").addEventListener("submit", async (e) => {
@@ -1663,26 +1736,30 @@
       submitBtn.textContent = "Entrando...";
 
       try {
-        await ensureDefaultAdmin();
-        const uSnap = await getDoc(doc(db, COL_USERS, username));
+        if (!crypto.subtle) throw { code: "insecure" };
+        await T(ensureDefaultAdmin());
+        const uSnap = await T(getDoc(doc(db, COL_USERS, username)));
         if (!uSnap.exists()) {
           errEl.textContent = "Usuario no encontrado.";
           errEl.classList.remove("hidden");
           return;
         }
         const user = uSnap.data();
-        const passHash = await hashPassword(pass);
-        if (user.passHash !== passHash) {
+        if (!(await checkPass(user, pass))) {
           errEl.textContent = "Contraseña incorrecta.";
           errEl.classList.remove("hidden");
           return;
+        }
+        if (!user.salt) {
+          Object.assign(user, await makeCreds(pass));
+          setDoc(doc(db, COL_USERS, username), { salt: user.salt, passHash: user.passHash }, { merge: true }).catch(() => {});
         }
         currentUser = user;
         localStorage.setItem("pulso_session", username);
         await enterApp();
       } catch (err) {
         console.error(err);
-        errEl.textContent = `Error (${err.code || "red"}): comprueba Firestore y sus reglas.`;
+        errEl.textContent = explain(err);
         errEl.classList.remove("hidden");
       } finally {
         submitBtn.disabled = false;
@@ -1692,6 +1769,7 @@
 
     document.getElementById("logout-btn").addEventListener("click", () => {
       localStorage.removeItem("pulso_session");
+      Object.values(unsubs).forEach(f => f && f()); unsubs = {}; allUsers = {}; allChallenges = {};
       currentUser = null;
       resetUserForm();
       document.getElementById("app-view").classList.add("hidden");
@@ -1699,7 +1777,7 @@
     });
 
     async function enterApp() {
-      await loadData();
+      await T(loadData(), 15000);
       document.getElementById("login-view").classList.add("hidden");
       document.getElementById("app-view").classList.remove("hidden");
 
@@ -1720,7 +1798,7 @@
       const saved = localStorage.getItem("pulso_session");
       if (saved) {
         try {
-          const uSnap = await getDoc(doc(db, COL_USERS, saved));
+          const uSnap = await T(getDoc(doc(db, COL_USERS, saved)));
           if (uSnap.exists()) {
             currentUser = uSnap.data();
             await enterApp();
@@ -1757,6 +1835,7 @@
     // RETO DIARIO
     // =========================================================================
     function renderChallenge() {
+      updatePending();
       const todayStr = getTodayStr();
       const isToday = activeDate === todayStr;
       const isFuture = activeDate > todayStr;
@@ -1769,7 +1848,7 @@
       document.getElementById("back-today-btn").classList.toggle("hidden", isToday);
 
       const container = document.getElementById("challenge-container");
-      const ch = allChallenges[activeDate];
+      const ch = getCh(activeDate);
 
       if (!ch) {
         container.innerHTML = `
@@ -2310,8 +2389,8 @@
       const revealBtn = document.getElementById("admin-reveal-mito-btn");
       if (revealBtn) {
         revealBtn.addEventListener("click", async () => {
+          await setDoc(doc(db, COL_CHALLENGES, activeDate), { revealed: true }, { merge: true });
           ch.revealed = true;
-          await setDoc(doc(db, COL_CHALLENGES, activeDate), ch);
           showToast("Veredicto revelado para todos");
           renderChallenge();
         });
@@ -2346,23 +2425,26 @@
         showToast("Solo se puede participar en el reto del día en curso");
         return;
       }
-      const ch = allChallenges[activeDate];
+      const ch = getCh(activeDate);
       if (!ch) return;
-      if (!ch.responses) ch.responses = {};
-      ch.responses[currentUser.username] = payload;
-      await setDoc(doc(db, COL_CHALLENGES, activeDate), ch);
+      if (JSON.stringify(ch).length + JSON.stringify(payload).length > 900000) {
+        showToast("Este reto ya no admite más contenido (límite de tamaño). Avisa al admin.");
+        return;
+      }
+      const { auto, ...base } = ch;
+      try {
+        await T(setDoc(doc(db, COL_CHALLENGES, activeDate),
+          { ...(auto ? base : {}), responses: { [currentUser.username]: payload } }, { merge: true }));
+      } catch (err) { showToast(explain(err)); return; }
       showToast("¡Guardado!");
-      renderChallenge();
-      renderCalendar();
-      renderRankingTab();
     }
 
     // =========================================================================
     // CALENDARIO
     // =========================================================================
     const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
-    document.getElementById("prev-month").addEventListener("click", () => { calCursor.setMonth(calCursor.getMonth() - 1); renderCalendar(); });
-    document.getElementById("next-month").addEventListener("click", () => { calCursor.setMonth(calCursor.getMonth() + 1); renderCalendar(); });
+    document.getElementById("prev-month").addEventListener("click", () => { calCursor.setDate(1); calCursor.setMonth(calCursor.getMonth() - 1); renderCalendar(); watchChallenges().then(renderCalendar).catch(e => showToast(explain(e))); });
+    document.getElementById("next-month").addEventListener("click", () => { calCursor.setDate(1); calCursor.setMonth(calCursor.getMonth() + 1); renderCalendar(); watchChallenges().then(renderCalendar).catch(e => showToast(explain(e))); });
 
     function renderCalendar() {
       const year = calCursor.getFullYear();
@@ -2540,15 +2622,14 @@
       const curPass = document.getElementById("pf-pass-current").value;
       const newPass = document.getElementById("pf-pass-new").value;
 
-      const curHash = await hashPassword(curPass);
-      if (curHash !== currentUser.passHash) {
+      if (!(await checkPass(currentUser, curPass))) {
         showToast("La contraseña actual no coincide");
         return;
       }
-      const newHash = await hashPassword(newPass);
-      await updateDoc(doc(db, COL_USERS, currentUser.username), { passHash: newHash });
-      currentUser.passHash = newHash;
-      allUsers[currentUser.username].passHash = newHash;
+      const creds = await makeCreds(newPass);
+      await updateDoc(doc(db, COL_USERS, currentUser.username), creds);
+      Object.assign(currentUser, creds);
+      Object.assign(allUsers[currentUser.username], creds);
       e.target.reset();
       showToast("Contraseña actualizada");
     });
@@ -2622,8 +2703,8 @@
         return;
       }
       if (!confirm(`¿Seguro que quieres borrar todas las respuestas del ${dateStr}?`)) return;
+      await updateDoc(doc(db, COL_CHALLENGES, dateStr), { responses: {} });
       allChallenges[dateStr].responses = {};
-      await setDoc(doc(db, COL_CHALLENGES, dateStr), allChallenges[dateStr]);
       showToast(`Respuestas de ${dateStr} borradas`);
       renderCalendar();
       if (activeDate === dateStr) renderChallenge();
@@ -2702,7 +2783,9 @@
           data.apuestaAnswer = document.getElementById("ch-apuesta-answer").value.trim();
         }
 
-        await setDoc(doc(db, COL_CHALLENGES, dateStr), data);
+        const { responses: keepResp, ...rest } = data;
+        await T(setDoc(doc(db, COL_CHALLENGES, dateStr), rest, { merge: true }));
+        if (!sameType && existing.responses && Object.keys(existing.responses).length) await updateDoc(doc(db, COL_CHALLENGES, dateStr), { responses: {} });
         allChallenges[dateStr] = data;
         showToast(`Reto guardado para ${dateStr}`);
         renderCalendar();
@@ -2746,9 +2829,9 @@
         return;
       }
 
-      const passHash = pass ? await hashPassword(pass) : existing.passHash;
+      const creds = pass ? await makeCreds(pass) : { passHash: existing.passHash, ...(existing.salt ? { salt: existing.salt } : {}) };
       const avatar = existing && existing.avatar ? { ...existing.avatar, bg: color } : defaultAvatar(color);
-      const userObj = { username, name, initials, color, role, passHash, avatar };
+      const userObj = { username, name, initials, color, role, ...creds, avatar };
       await setDoc(doc(db, COL_USERS, username), userObj);
       allUsers[username] = userObj;
 
@@ -2770,9 +2853,9 @@
       const newPass = document.getElementById("pw-new-value").value;
       if (!uname || !allUsers[uname]) return;
 
-      const passHash = await hashPassword(newPass);
-      await updateDoc(doc(db, COL_USERS, uname), { passHash });
-      allUsers[uname].passHash = passHash;
+      const creds = await makeCreds(newPass);
+      await updateDoc(doc(db, COL_USERS, uname), creds);
+      Object.assign(allUsers[uname], creds);
       document.getElementById("pw-new-value").value = "";
       showToast(`Contraseña actualizada para @${uname}`);
     });
