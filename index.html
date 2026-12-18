@@ -362,6 +362,106 @@
       font-size: 0.86rem; font-weight: 700; z-index: 999; box-shadow: 0 12px 28px rgba(0,0,0,0.28);
     }
 
+    /* Insignias / Logros & Ranking */
+    .badge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .badge-card {
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+      background: var(--card-soft);
+      transition: transform 0.16s, border-color 0.16s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .badge-card.unlocked {
+      border-color: rgba(79, 70, 229, 0.35);
+      background: linear-gradient(180deg, rgba(79, 70, 229, 0.06), var(--card));
+      box-shadow: var(--shadow-sm);
+    }
+    .badge-card.unlocked:hover { transform: translateY(-2px); }
+    .badge-card.locked {
+      filter: grayscale(1);
+      opacity: 0.6;
+    }
+    .badge-icon {
+      font-size: 1.9rem;
+      line-height: 1.1;
+      margin-bottom: 2px;
+    }
+    .badge-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .badge-desc {
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+    .badge-progress {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+    .rank-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--card-soft);
+      margin-bottom: 10px;
+    }
+    .rank-row.top-1 { border-color: #f59e0b; background: rgba(245, 158, 11, 0.08); }
+    .rank-row.top-2 { border-color: #94a3b8; }
+    .rank-row.top-3 { border-color: #d97706; }
+    .rank-pos {
+      font-size: 1.15rem;
+      font-weight: 800;
+      width: 28px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .rank-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .rank-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 1.05rem;
+      margin-left: auto;
+      justify-content: flex-end;
+      max-width: 160px;
+    }
+    .mini-streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: rgba(245, 158, 11, 0.16);
+      color: #d97706;
+      margin-left: 6px;
+    }
     @media (max-width: 560px) {
       .row-2, .avatar-grid-options, .mito-buttons { grid-template-columns: 1fr; }
       .cal-day { min-height: 60px; }
@@ -412,6 +512,7 @@
     <div class="tabs">
       <button class="tab-btn active" data-tab="hoy">☀️ Hoy</button>
       <button class="tab-btn" data-tab="calendario">📅 Calendario</button>
+      <button class="tab-btn" data-tab="ranking">🏆 Ranking</button>
       <button class="tab-btn" data-tab="perfil">🎨 Mi perfil</button>
       <button id="tab-admin-btn" class="tab-btn hidden" data-tab="admin">⚙️ Admin</button>
     </div>
@@ -454,8 +555,31 @@
       </div>
     </section>
 
+    <!-- PESTAÑA RANKING / LOGROS -->
+    <section id="tab-ranking" class="hidden">
+      <div class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+          <h3>🏆 Ranking familiar</h3>
+          <span class="muted" style="font-size:0.78rem;">Calculado en tiempo real según vuestros retos</span>
+        </div>
+        <div id="ranking-board"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom: 6px;">🎖️ Catálogo de insignias</h3>
+        <p class="muted" style="font-size:0.82rem; margin-bottom:10px;">Todas las medallas que podéis desbloquear participando en los retos diarios.</p>
+        <div id="ranking-badges-catalog" class="badge-grid"></div>
+      </div>
+    </section>
+
     <!-- PESTAÑA MI PERFIL -->
     <section id="tab-perfil" class="hidden">
+      <div class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <h3>🏅 Mi vitrina de insignias</h3>
+          <span id="pf-badge-summary" class="muted" style="font-size:0.8rem; font-weight:700;"></span>
+        </div>
+        <div id="pf-badges-grid" class="badge-grid"></div>
+      </div>
       <div class="card">
         <h3 style="margin-bottom: 12px;">🎨 Mi avatar y perfil</h3>
         <div class="profile-hero">
@@ -1320,6 +1444,174 @@
       return `<span class="avatar ${extraClass}" style="background:${bg}">${renderAvatarInner(user)}</span>`;
     }
 
+    // =========================================================================
+    // SISTEMA DE INSIGNIAS, RACHAS Y RANKING (calculado en tiempo real)
+    // =========================================================================
+    const BADGE_DEFS = [
+      { id: "racha3",     icon: "🔥", title: "En racha",           desc: "Participa 3 días seguidos",                    target: 3,  stat: "bestStreak" },
+      { id: "racha7",     icon: "⚡", title: "Imparable",          desc: "Participa 7 días seguidos",                    target: 7,  stat: "bestStreak" },
+      { id: "vet10",      icon: "🌟", title: "Veterano",           desc: "Completa 10 retos en total",                   target: 10, stat: "total" },
+      { id: "vet25",      icon: "💎", title: "Leyenda familiar",   desc: "Completa 25 retos en total",                   target: 25, stat: "total" },
+      { id: "madrugador", icon: "🌅", title: "Madrugador",         desc: "Sé el primero en responder un reto",           target: 1,  stat: "firstCount" },
+      { id: "detective",  icon: "🕵️", title: "Detective",          desc: "Acierta 3 retos de Verdad o mito / Foto mist.", target: 3, stat: "correctDetective" },
+      { id: "fotografo",  icon: "📸", title: "Fotógrafo oficial",  desc: "Participa en 3 retos de Foto del día",         target: 3,  stat: "foto" },
+      { id: "cuenta",     icon: "✍️", title: "Cuentacuentos",      desc: "Aporta en 3 Historias en cadena",              target: 3,  stat: "cadena" },
+      { id: "filosofo",   icon: "🤔", title: "Filósofo / Loco",    desc: "Responde 5 Preguntas o Dilemas",               target: 5,  stat: "preguntasYDilemas" },
+      { id: "profeta",    icon: "🎯", title: "Profeta",            desc: "Participa en 3 Apuestas del día",              target: 3,  stat: "apuesta" },
+      { id: "misterioso", icon: "🤫", title: "Misterioso",         desc: "Envía 3 Confesiones anónimas",                 target: 3,  stat: "confesion" },
+      { id: "emoji",      icon: "😄", title: "Maestro del emoji",  desc: "Participa en 3 Retos de 3 emojis",             target: 3,  stat: "emojis" }
+    ];
+
+    function dateDiffDays(a, b) {
+      const da = new Date(a + "T00:00:00");
+      const db = new Date(b + "T00:00:00");
+      return Math.round((db - da) / 86400000);
+    }
+
+    function computeUserStats(username) {
+      const stats = {
+        total: 0,
+        currentStreak: 0,
+        bestStreak: 0,
+        firstCount: 0,
+        correctDetective: 0,
+        foto: 0,
+        cadena: 0,
+        preguntasYDilemas: 0,
+        apuesta: 0,
+        confesion: 0,
+        emojis: 0
+      };
+
+      const dates = Object.keys(allChallenges).sort();
+      const participatedDates = [];
+
+      dates.forEach(d => {
+        const ch = allChallenges[d];
+        if (!ch || !ch.responses) return;
+        const r = ch.responses[username];
+        if (!r) return;
+
+        stats.total += 1;
+        participatedDates.push(d);
+
+        // ¿Fue el primero en responder este día?
+        const tsList = Object.entries(ch.responses)
+          .filter(([, resp]) => resp && typeof resp.ts === "number")
+          .sort((a, b) => a[1].ts - b[1].ts);
+        if (tsList.length > 0 && tsList[0][0] === username) {
+          stats.firstCount += 1;
+        }
+
+        if (ch.type === "foto") stats.foto += 1;
+        else if (ch.type === "cadena") stats.cadena += 1;
+        else if (ch.type === "pregunta" || ch.type === "prefieres") stats.preguntasYDilemas += 1;
+        else if (ch.type === "apuesta") stats.apuesta += 1;
+        else if (ch.type === "confesion") stats.confesion += 1;
+        else if (ch.type === "emojis") stats.emojis += 1;
+
+        if (ch.type === "mito" && ch.mitoAnswer && r.text === ch.mitoAnswer) {
+          stats.correctDetective += 1;
+        } else if (ch.type === "misteriosa" && ch.mistOwner && r.text === ch.mistOwner) {
+          stats.correctDetective += 1;
+        }
+      });
+
+      // Calcular mejor racha y racha actual
+      if (participatedDates.length > 0) {
+        let run = 1;
+        stats.bestStreak = 1;
+        for (let i = 1; i < participatedDates.length; i++) {
+          if (dateDiffDays(participatedDates[i - 1], participatedDates[i]) === 1) {
+            run += 1;
+          } else {
+            run = 1;
+          }
+          if (run > stats.bestStreak) stats.bestStreak = run;
+        }
+
+        const today = getTodayStr();
+        const lastDate = participatedDates[participatedDates.length - 1];
+        const gapFromToday = dateDiffDays(lastDate, today);
+        if (gapFromToday <= 1) {
+          let cur = 1;
+          for (let i = participatedDates.length - 1; i > 0; i--) {
+            if (dateDiffDays(participatedDates[i - 1], participatedDates[i]) === 1) {
+              cur += 1;
+            } else {
+              break;
+            }
+          }
+          stats.currentStreak = cur;
+        }
+      }
+
+      const badges = BADGE_DEFS.map(def => {
+        const val = stats[def.stat] || 0;
+        return {
+          ...def,
+          value: val,
+          unlocked: val >= def.target
+        };
+      });
+
+      return { stats, badges, unlockedCount: badges.filter(b => b.unlocked).length };
+    }
+
+    function renderBadgesGrid(containerId, badges) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = badges.map(b => `
+        <div class="badge-card ${b.unlocked ? "unlocked" : "locked"}" title="${escapeHtml(b.desc)}">
+          <div class="badge-icon">${b.icon}</div>
+          <div class="badge-title">${escapeHtml(b.title)}</div>
+          <div class="badge-desc">${escapeHtml(b.desc)}</div>
+          <div class="badge-progress">${b.unlocked ? "✓ Desbloqueada" : `${Math.min(b.value, b.target)}/${b.target}`}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderRankingTab() {
+      const board = document.getElementById("ranking-board");
+      const catalog = document.getElementById("ranking-badges-catalog");
+      if (!board || !catalog) return;
+
+      const users = Object.values(allUsers).map(u => {
+        const res = computeUserStats(u.username);
+        return { user: u, ...res };
+      }).sort((a, b) => {
+        if (b.stats.total !== a.stats.total) return b.stats.total - a.stats.total;
+        if (b.stats.currentStreak !== a.stats.currentStreak) return b.stats.currentStreak - a.stats.currentStreak;
+        return b.unlockedCount - a.unlockedCount;
+      });
+
+      const medals = ["🥇", "🥈", "🥉"];
+      board.innerHTML = users.map((entry, idx) => {
+        const pos = medals[idx] || `${idx + 1}`;
+        const topCls = idx < 3 ? `top-${idx + 1}` : "";
+        const unlockedIcons = entry.badges.filter(b => b.unlocked).map(b => `<span title="${escapeHtml(b.title)}">${b.icon}</span>`).join("");
+        return `
+          <div class="rank-row ${topCls}">
+            <div class="rank-pos">${pos}</div>
+            ${avatarSpanHtml(entry.user)}
+            <div style="flex:1; min-width:130px;">
+              <div style="font-weight:800; font-size:0.94rem;">
+                ${escapeHtml(entry.user.name)}
+                ${entry.stats.currentStreak > 0 ? `<span class="mini-streak-pill">🔥${entry.stats.currentStreak}</span>` : ""}
+              </div>
+              <div class="rank-stats">
+                <span>🎯 ${entry.stats.total} reto${entry.stats.total === 1 ? "" : "s"}</span>
+                <span>🏅 ${entry.unlockedCount}/${BADGE_DEFS.length} insignias</span>
+              </div>
+            </div>
+            <div class="rank-badges">${unlockedIcons || `<span class="muted" style="font-size:0.72rem;">Sin medallas aún</span>`}</div>
+          </div>`;
+      }).join("");
+
+      const myData = currentUser ? computeUserStats(currentUser.username) : { badges: BADGE_DEFS.map(d => ({ ...d, value: 0, unlocked: false })) };
+      renderBadgesGrid("ranking-badges-catalog", myData.badges);
+    }
+
     function updateHeaderUser() {
       const av = document.getElementById("header-avatar");
       av.style.background = (currentUser.avatar && currentUser.avatar.bg) || currentUser.color;
@@ -1419,6 +1711,7 @@
       document.getElementById("ch-date").value = getTodayStr();
       renderChallenge();
       renderCalendar();
+      renderRankingTab();
       loadProfileEditor();
       renderAdminUsers();
     }
@@ -1441,10 +1734,11 @@
     // =========================================================================
     function switchTab(tab) {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-      ["hoy", "calendario", "perfil", "admin"].forEach(id => {
+      ["hoy", "calendario", "ranking", "perfil", "admin"].forEach(id => {
         document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
       });
       if (tab === "calendario") renderCalendar();
+      if (tab === "ranking") renderRankingTab();
       if (tab === "hoy") renderChallenge();
       if (tab === "perfil") loadProfileEditor();
       if (tab === "admin") renderAdminUsers();
@@ -2060,6 +2354,7 @@
       showToast("¡Guardado!");
       renderChallenge();
       renderCalendar();
+      renderRankingTab();
     }
 
     // =========================================================================
@@ -2164,6 +2459,13 @@
       renderSwatches("swatches-shirt", SHIRT_COLORS, draftAvatar.shirtColor, c => draftAvatar.shirtColor = c);
       renderSwatches("swatches-bg", BG_COLORS, draftAvatar.bg, c => draftAvatar.bg = c);
       updateAvatarPreview();
+
+      const myBadgeData = computeUserStats(currentUser.username);
+      const sumEl = document.getElementById("pf-badge-summary");
+      if (sumEl) {
+        sumEl.textContent = `${myBadgeData.unlockedCount}/${BADGE_DEFS.length} desbloqueadas · 🔥 Racha actual: ${myBadgeData.stats.currentStreak} día${myBadgeData.stats.currentStreak === 1 ? "" : "s"}`;
+      }
+      renderBadgesGrid("pf-badges-grid", myBadgeData.badges);
     }
 
     ["pf-name", "pf-initials"].forEach(id => {
