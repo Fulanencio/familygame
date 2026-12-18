@@ -380,14 +380,12 @@
       <div id="login-error" class="error-msg hidden"></div>
       <form id="login-form">
         <label for="login-user">Usuario</label>
-        <input id="login-user" type="text" placeholder="Ej: admin" required autocomplete="username" />
+        <input id="login-user" type="text" placeholder="Tu usuario" required autocomplete="username" />
         <label for="login-pass">Contraseña</label>
         <input id="login-pass" type="password" placeholder="••••••••" required autocomplete="current-password" />
         <button id="login-submit" type="submit" class="btn">Entrar</button>
       </form>
-      <p class="muted" style="margin-top: 16px; font-size: 0.78rem;">
-        Primer acceso admin: <b>admin</b> / <b>admin123</b>
-      </p>
+
     </div>
   </div>
 
@@ -717,8 +715,9 @@
 
           <button type="submit" class="btn">Guardar reto para esta fecha</button>
         </form>
-        <div style="margin-top: 10px;">
+        <div style="margin-top: 10px; display:flex; gap:8px; flex-wrap:wrap;">
           <button id="random-idea-btn" class="btn btn-outline btn-sm" type="button">🎲 Rellenar con una idea rápida</button>
+          <button id="clear-date-responses-btn" class="btn btn-danger btn-sm" type="button">🗑️ Limpiar respuestas de esta fecha</button>
         </div>
       </div>
 
@@ -2314,6 +2313,20 @@
       wrap.classList.remove("hidden");
     });
 
+    document.getElementById("clear-date-responses-btn").addEventListener("click", async () => {
+      const dateStr = document.getElementById("ch-date").value;
+      if (!dateStr || !allChallenges[dateStr]) {
+        showToast("No hay ningún reto guardado en esa fecha");
+        return;
+      }
+      if (!confirm(`¿Seguro que quieres borrar todas las respuestas del ${dateStr}?`)) return;
+      allChallenges[dateStr].responses = {};
+      await setDoc(doc(db, COL_CHALLENGES, dateStr), allChallenges[dateStr]);
+      showToast(`Respuestas de ${dateStr} borradas`);
+      renderCalendar();
+      if (activeDate === dateStr) renderChallenge();
+    });
+
     document.getElementById("random-idea-btn").addEventListener("click", () => {
       const idea = IDEAS[Math.floor(Math.random() * IDEAS.length)];
       document.getElementById("ch-type").value = idea.type;
@@ -2344,7 +2357,8 @@
 
       try {
         const existing = allChallenges[dateStr] || { responses: {} };
-        const data = { type, prompt, responses: existing.responses || {} };
+        const sameType = existing.type === type;
+        const data = { type, prompt, responses: sameType ? (existing.responses || {}) : {} };
 
         if (type === "mito") {
           data.mitoAnswer = document.getElementById("ch-mito-answer").value;
