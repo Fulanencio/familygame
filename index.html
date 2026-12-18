@@ -1798,7 +1798,7 @@
         }
 
         bodyHtml += `<div class="vote-grid">` + userList.map(u => `
-          <button type="button" class="vote-option ${selected === u.username ? "selected" : ""}" style="${selected === u.username ? "border-color:#be123c;background:rgba(190,18,60,0.1);" : ""}" ${canPlay ? `data-vote="${escapeHtml(u.username)}"` : "disabled style="opacity:0.75;cursor:not-allowed;" "}>
+          <button type="button" class="vote-option ${selected === u.username ? "selected" : ""}" style="${selected === u.username ? "border-color:#be123c;background:rgba(190,18,60,0.1);" : ""}" ${canPlay ? `data-vote="${escapeHtml(u.username)}"` : `disabled style="opacity:0.75;cursor:not-allowed;"`}>
             ${avatarSpanHtml(u)}
             <span>${escapeHtml(u.name)}</span>
           </button>
