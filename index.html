@@ -28,6 +28,8 @@
       --c-pregunta: #7c3aed;
       --c-foto: #0284c7;
       --c-cadena: #059669;
+      --c-mito: #d97706;
+      --c-zoom: #0f766e;
     }
 
     [data-theme="dark"] {
@@ -63,7 +65,7 @@
       letter-spacing: -0.02em;
     }
 
-    .container { max-width: 760px; margin: 0 auto; padding: 18px 16px; }
+    .container { max-width: 780px; margin: 0 auto; padding: 18px 16px; }
 
     /* Cards */
     .card {
@@ -118,18 +120,20 @@
       padding: 5px 12px 5px 6px; border-radius: 999px;
       font-size: 0.86rem; font-weight: 700; cursor: pointer;
       box-shadow: var(--shadow-sm); transition: 0.15s;
+      color: var(--text);
     }
     .user-pill:hover { transform: translateY(-1px); border-color: var(--primary); }
 
     .avatar {
       display: inline-flex; align-items: center; justify-content: center;
-      width: 32px; height: 32px; border-radius: 50%;
+      width: 34px; height: 34px; border-radius: 50%;
       color: white; font-weight: 800; font-size: 0.76rem; flex-shrink: 0;
-      overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+      overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,0.14);
+      border: 2px solid rgba(255,255,255,0.65);
     }
     .avatar svg { width: 100%; height: 100%; display: block; }
-    .avatar-sm { width: 24px; height: 24px; font-size: 0.65rem; }
-    .avatar-lg { width: 88px; height: 88px; font-size: 1.8rem; border: 3px solid var(--card); box-shadow: var(--shadow); }
+    .avatar-sm { width: 26px; height: 26px; font-size: 0.65rem; border-width: 1.5px; }
+    .avatar-lg { width: 104px; height: 104px; font-size: 2rem; border: 4px solid var(--card); box-shadow: var(--shadow); }
 
     .tabs {
       display: flex; gap: 6px; background: var(--card); border: 1px solid var(--border);
@@ -147,13 +151,14 @@
     }
 
     /* Inputs & Buttons */
-    label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-bottom: 5px; text-align: left; text-transform: uppercase; letter-spacing: 0.03em; }
+    label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--muted); margin-bottom: 5px; text-align: left; text-transform: uppercase; letter-spacing: 0.04em; }
     input, select, textarea {
       width: 100%; padding: 11px 13px; border: 1.5px solid var(--border);
       border-radius: 12px; font-family: inherit; font-size: 0.94rem;
       margin-bottom: 12px; background: var(--card-soft); color: var(--text);
       transition: border-color 0.15s, box-shadow 0.15s;
     }
+    input[type="range"] { padding: 0; margin-bottom: 10px; accent-color: var(--primary); background: transparent; border: none; }
     input:focus, select:focus, textarea:focus {
       outline: none; border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
@@ -184,6 +189,8 @@
     .bg-pregunta { background: var(--c-pregunta); }
     .bg-foto { background: var(--c-foto); }
     .bg-cadena { background: var(--c-cadena); }
+    .bg-mito { background: var(--c-mito); }
+    .bg-zoom { background: var(--c-zoom); }
 
     .challenge-card {
       position: relative;
@@ -201,6 +208,44 @@
     }
     .vote-option:hover { transform: translateY(-2px); border-color: var(--c-quien); }
     .vote-option.selected { border-color: var(--c-quien); background: rgba(225, 29, 116, 0.1); }
+
+    /* Verdad o Mito */
+    .mito-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+    .mito-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      padding: 16px 14px; border-radius: 16px; border: 2px solid var(--border);
+      background: var(--card-soft); color: var(--text); cursor: pointer;
+      font-weight: 800; font-size: 1rem; transition: 0.18s;
+    }
+    .mito-btn:hover { transform: translateY(-2px); }
+    .mito-btn.real:hover, .mito-btn.real.selected { border-color: #059669; background: rgba(5, 150, 105, 0.12); color: #059669; }
+    .mito-btn.inventado:hover, .mito-btn.inventado.selected { border-color: #dc2626; background: rgba(220, 38, 38, 0.10); color: #dc2626; }
+    .mito-bar-wrap { height: 10px; border-radius: 999px; background: var(--border); overflow: hidden; display: flex; margin: 8px 0 4px; }
+    .mito-bar-real { background: #059669; height: 100%; transition: width 0.4s ease; }
+    .mito-bar-inv { background: #dc2626; height: 100%; transition: width 0.4s ease; }
+    .verdict-box {
+      margin-top: 14px; padding: 14px 16px; border-radius: 16px;
+      border: 1.5px solid var(--border); background: var(--card-soft);
+    }
+    .verdict-box.correct { border-color: #059669; background: rgba(5, 150, 105, 0.08); }
+    .verdict-box.wrong { border-color: #dc2626; background: rgba(220, 38, 38, 0.08); }
+
+    /* Zoom Extremo */
+    .zoom-viewport {
+      width: 100%; max-width: 440px; height: 300px; margin: 14px auto;
+      border-radius: 18px; overflow: hidden; position: relative;
+      border: 2px solid var(--border); background: #000; box-shadow: var(--shadow);
+    }
+    .zoom-viewport img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .zoom-badge {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(15, 23, 42, 0.72); color: #fff;
+      font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
 
     /* Efecto desbloqueo Foto */
     .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
@@ -265,7 +310,7 @@
     /* Perfil & Editor de Avatar */
     .profile-hero {
       display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
-      padding: 16px; border-radius: 18px; background: var(--card-soft);
+      padding: 18px; border-radius: 18px; background: var(--card-soft);
       border: 1px solid var(--border); margin-bottom: 16px;
     }
     .avatar-grid-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
@@ -294,7 +339,7 @@
     }
 
     @media (max-width: 560px) {
-      .row-2, .avatar-grid-options { grid-template-columns: 1fr; }
+      .row-2, .avatar-grid-options, .mito-buttons { grid-template-columns: 1fr; }
       .cal-day { min-height: 60px; }
       .challenge-title { font-size: 1.24rem; }
     }
@@ -375,6 +420,8 @@
           <span><i class="cal-dot bg-pregunta"></i> Pregunta</span>
           <span><i class="cal-dot bg-foto"></i> Foto del día</span>
           <span><i class="cal-dot bg-cadena"></i> Cadena</span>
+          <span><i class="cal-dot bg-mito"></i> Verdad o mito</span>
+          <span><i class="cal-dot bg-zoom"></i> Zoom extremo</span>
         </div>
       </div>
     </section>
@@ -389,7 +436,7 @@
             <div id="pf-preview-name" style="font-size: 1.2rem; font-weight: 800;"></div>
             <div id="pf-preview-user" class="muted"></div>
             <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
-              <button id="pf-random-avatar-btn" class="btn btn-outline btn-sm" type="button">🎲 Sorpréndeme</button>
+              <button id="pf-random-avatar-btn" class="btn btn-outline btn-sm" type="button">🎲 Aleatorio</button>
               <button id="pf-toggle-mode-btn" class="btn btn-outline btn-sm" type="button">Usar iniciales</button>
             </div>
           </div>
@@ -412,48 +459,72 @@
               <div>
                 <label for="av-hair">Peinado / Gorro</label>
                 <select id="av-hair">
-                  <option value="short">Corto clásico</option>
-                  <option value="curly">Rizado</option>
-                  <option value="long">Melena</option>
+                  <option value="sidepart">Raya lateral moderna</option>
+                  <option value="short">Corto con textura</option>
+                  <option value="curly">Rizado con volumen</option>
+                  <option value="bob">Media melena / Bob</option>
+                  <option value="long">Melena larga</option>
                   <option value="bun">Moño alto</option>
-                  <option value="cap">Gorra</option>
-                  <option value="none">Calvo / Sin pelo</option>
+                  <option value="cap">Gorra clásica</option>
+                  <option value="beanie">Gorro de punto</option>
+                  <option value="none">Calvo / Rapado</option>
                 </select>
               </div>
               <div>
-                <label for="av-eyes">Expresión</label>
+                <label for="av-eyes">Mirada / Cejas</label>
                 <select id="av-eyes">
-                  <option value="happy">Sonriente</option>
-                  <option value="wink">Guiño</option>
-                  <option value="big">Ojos grandes</option>
-                  <option value="cool">Tranquilo</option>
+                  <option value="friendly">Amable con brillo</option>
+                  <option value="confident">Decidida</option>
+                  <option value="wink">Guiño cómplice</option>
+                  <option value="raised">Curiosa</option>
+                </select>
+              </div>
+              <div>
+                <label for="av-mouth">Expresión</label>
+                <select id="av-mouth">
+                  <option value="smile">Sonrisa cálida</option>
+                  <option value="grin">Sonrisa abierta</option>
+                  <option value="smirk">Media sonrisa</option>
+                  <option value="neutral">Serena</option>
+                </select>
+              </div>
+              <div>
+                <label for="av-beard">Vello facial</label>
+                <select id="av-beard">
+                  <option value="none">Ninguno</option>
+                  <option value="stubble">Barba de 3 días</option>
+                  <option value="full">Barba cuidada</option>
+                  <option value="goatee">Perilla</option>
+                  <option value="mustache">Bigote</option>
                 </select>
               </div>
               <div>
                 <label for="av-accessory">Accesorio</label>
                 <select id="av-accessory">
                   <option value="none">Ninguno</option>
-                  <option value="glasses">Gafas redondas</option>
+                  <option value="glasses">Gafas de montura fina</option>
+                  <option value="round">Gafas redondas</option>
                   <option value="sunglasses">Gafas de sol</option>
-                  <option value="mustache">Bigote</option>
-                  <option value="blush">Colorete</option>
+                  <option value="earrings">Pendientes de aro</option>
                 </select>
               </div>
               <div>
-                <label for="av-mouth">Sonrisa</label>
-                <select id="av-mouth">
-                  <option value="smile">Sonrisa</option>
-                  <option value="grin">Risa grande</option>
-                  <option value="neutral">Seria / Pícaro</option>
-                  <option value="wow">Sorpresa</option>
+                <label for="av-outfit">Estilo de ropa</label>
+                <select id="av-outfit">
+                  <option value="crew">Camiseta / Jersey</option>
+                  <option value="collar">Camisa con cuello</option>
+                  <option value="hoodie">Sudadera</option>
+                  <option value="blazer">Chaqueta / Blazer</option>
                 </select>
               </div>
             </div>
 
             <label>Color de piel</label>
             <div id="swatches-skin" class="swatch-row"></div>
-            <label>Color de pelo / gorro</label>
+            <label>Color de pelo / gorro / barba</label>
             <div id="swatches-hair" class="swatch-row"></div>
+            <label>Color de ropa</label>
+            <div id="swatches-shirt" class="swatch-row"></div>
             <label>Color de fondo / ficha</label>
             <div id="swatches-bg" class="swatch-row"></div>
           </div>
@@ -498,11 +569,69 @@
                 <option value="pregunta">Pregunta loca / tonta</option>
                 <option value="foto">Reto visual (Foto del día)</option>
                 <option value="cadena">Historia en cadena</option>
+                <option value="mito">Verdad o mito (historia/ciencia)</option>
+                <option value="zoom">La pista / Zoom extremo</option>
               </select>
             </div>
           </div>
-          <label for="ch-prompt">Enunciado del reto (o frase inicial si es cadena)</label>
-          <textarea id="ch-prompt" placeholder="Ej: ¿Qué superpoder completamente inútil elegirías?" required></textarea>
+
+          <label for="ch-prompt">Enunciado del reto (o afirmación si es Verdad o mito)</label>
+          <textarea id="ch-prompt" placeholder="Ej: Los pulpos tienen tres corazones." required></textarea>
+
+          <!-- Campos extra: VERDAD O MITO -->
+          <div id="admin-mito-fields" class="card-soft hidden" style="margin-bottom: 12px;">
+            <div class="row-2">
+              <div>
+                <label for="ch-mito-answer">Veredicto correcto</label>
+                <select id="ch-mito-answer">
+                  <option value="real">✅ Real (Verdad)</option>
+                  <option value="inventado">❌ Inventado (Mito)</option>
+                </select>
+              </div>
+              <div>
+                <label for="ch-mito-revealed">¿Mostrar veredicto al votar?</label>
+                <select id="ch-mito-revealed">
+                  <option value="onvote">Sí, revelar tras votar</option>
+                  <option value="manual">Oculto hasta que el admin lo revele</option>
+                </select>
+              </div>
+            </div>
+            <label for="ch-mito-explanation">Explicación breve (se muestra al revelar)</label>
+            <input id="ch-mito-explanation" type="text" placeholder="Ej: Dos bombean sangre a las branquias y uno al resto del cuerpo." />
+          </div>
+
+          <!-- Campos extra: ZOOM EXTREMO -->
+          <div id="admin-zoom-fields" class="card-soft hidden" style="margin-bottom: 12px;">
+            <label for="ch-zoom-file">Foto del reto (se guardará comprimida en Firestore)</label>
+            <input id="ch-zoom-file" type="file" accept="image/*" />
+            <div class="row-2">
+              <div>
+                <label for="ch-zoom-level">Nivel de zoom: <span id="zoom-level-lbl">4x</span></label>
+                <input id="ch-zoom-level" type="range" min="2.5" max="7" step="0.5" value="4" />
+              </div>
+              <div>
+                <label for="ch-zoom-solution">¿Qué es en realidad? (solución)</label>
+                <input id="ch-zoom-solution" type="text" placeholder="Ej: La esponja de la cocina" />
+              </div>
+            </div>
+            <div class="row-2">
+              <div>
+                <label for="ch-zoom-x">Foco horizontal (X): <span id="zoom-x-lbl">50%</span></label>
+                <input id="ch-zoom-x" type="range" min="10" max="90" value="50" />
+              </div>
+              <div>
+                <label for="ch-zoom-y">Foco vertical (Y): <span id="zoom-y-lbl">50%</span></label>
+                <input id="ch-zoom-y" type="range" min="10" max="90" value="50" />
+              </div>
+            </div>
+            <div id="admin-zoom-preview-wrap" class="hidden" style="text-align:center;">
+              <p class="muted" style="font-size:0.76rem; margin-bottom:4px;">Vista previa de lo que verá la familia (sin revelar):</p>
+              <div class="zoom-viewport" style="height:210px; max-width:300px; margin:0 auto;">
+                <img id="admin-zoom-preview-img" src="" alt="Vista previa zoom" />
+              </div>
+            </div>
+          </div>
+
           <button type="submit" class="btn">Guardar reto para esta fecha</button>
         </form>
         <div style="margin-top: 10px;">
@@ -602,7 +731,9 @@
       quien:    { label: "¿Quién de nosotros?", cls: "bg-quien",    color: "#e11d74" },
       pregunta: { label: "Pregunta",            cls: "bg-pregunta", color: "#7c3aed" },
       foto:     { label: "Foto del día",        cls: "bg-foto",     color: "#0284c7" },
-      cadena:   { label: "Cadena",              cls: "bg-cadena",   color: "#059669" }
+      cadena:   { label: "Cadena",              cls: "bg-cadena",   color: "#059669" },
+      mito:     { label: "Verdad o mito",       cls: "bg-mito",     color: "#d97706" },
+      zoom:     { label: "Zoom extremo",        cls: "bg-zoom",     color: "#0f766e" }
     };
 
     const IDEAS = [
@@ -611,14 +742,31 @@
       { type: "pregunta", prompt: "¿Qué superpoder completamente inútil elegirías?" },
       { type: "pregunta", prompt: "Si tuvieras que comer solo un plato el resto del año, ¿cuál sería?" },
       { type: "foto", prompt: "Haz una foto a lo primero que ves si miras ahora mismo hacia tu izquierda." },
-      { type: "foto", prompt: "Foto de tu taza, vaso o botella actual." },
       { type: "cadena", prompt: "Ayer cuando abrimos la puerta nos encontramos algo completamente inesperado..." },
-      { type: "cadena", prompt: "El viaje empezó bien, hasta que alguien sacó de la mochila..." }
+      {
+        type: "mito",
+        prompt: "Los pulpos tienen tres corazones y la sangre azul.",
+        mitoAnswer: "real",
+        mitoExplanation: "Dos corazones bombean sangre a las branquias y uno al resto del cuerpo; la hemocianina con cobre le da el tono azul."
+      },
+      {
+        type: "mito",
+        prompt: "Los cascos de los vikingos llevaban cuernos en batalla.",
+        mitoAnswer: "inventado",
+        mitoExplanation: "Es un mito popularizado por el teatro y la ópera del siglo XIX; no hay evidencia arqueológica de cuernos en cascos vikingos."
+      },
+      {
+        type: "mito",
+        prompt: "En el espacio, los astronautas crecen unos centímetros temporalmente.",
+        mitoAnswer: "real",
+        mitoExplanation: "Al no haber gravedad comprimiendo los discos intervertebrales, la columna se estira ligeramente."
+      }
     ];
 
-    const SKIN_TONES = ["#fde2c8", "#f4c7a1", "#e0a378", "#c28055", "#8d5524", "#5c3818"];
-    const HAIR_COLORS = ["#1f2937", "#4b3621", "#8d5524", "#d97706", "#b91c1c", "#64748b", "#0ea5e9", "#9333ea"];
-    const BG_COLORS = ["#4f46e5", "#e11d74", "#7c3aed", "#0284c7", "#059669", "#d97706", "#dc2626", "#0f766e", "#334155"];
+    const SKIN_TONES = ["#fde2c8", "#f3c6a0", "#dfa276", "#c07d50", "#8d5524", "#5c3818"];
+    const HAIR_COLORS = ["#1e293b", "#4a3222", "#8b5a2b", "#c2782e", "#9b2c2c", "#64748b", "#d6d3d1", "#4f46e5"];
+    const SHIRT_COLORS = ["#1e293b", "#334155", "#4f46e5", "#0f766e", "#0369a1", "#9d174d", "#b45309", "#15803d", "#f5f5f4"];
+    const BG_COLORS = ["#4f46e5", "#e11d74", "#7c3aed", "#0284c7", "#059669", "#d97706", "#0f766e", "#334155", "#6d28d9"];
 
     let currentUser = null;
     let editingUsername = null;
@@ -627,6 +775,7 @@
     let activeDate = getTodayStr();
     let calCursor = new Date();
     let draftAvatar = null;
+    let adminZoomPhotoData = "";
 
     // Tema claro/oscuro
     function applyTheme(theme) {
@@ -664,7 +813,17 @@
       return d.innerHTML;
     }
 
-    function compressImageToBase64(file, maxWidth = 700, quality = 0.65) {
+    function adjustColor(hex, amount) {
+      let c = (hex || "#4f46e5").replace("#", "");
+      if (c.length === 3) c = c.split("").map(x => x + x).join("");
+      const num = parseInt(c, 16);
+      const r = Math.max(0, Math.min(255, ((num >> 16) & 255) + amount));
+      const g = Math.max(0, Math.min(255, ((num >> 8) & 255) + amount));
+      const b = Math.max(0, Math.min(255, (num & 255) + amount));
+      return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+    }
+
+    function compressImageToBase64(file, maxWidth = 760, quality = 0.68) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = e => {
@@ -686,80 +845,208 @@
     }
 
     // =========================================================================
-    // GENERADOR DE AVATARES SVG
+    // GENERADOR DE AVATARES PROFESIONALES (SVG VECTORIAL CON SOMBRADO)
     // =========================================================================
     function defaultAvatar(color = "#4f46e5") {
       return {
         mode: "svg",
-        skin: "#f4c7a1",
-        hair: "short",
-        hairColor: "#1f2937",
-        eyes: "happy",
+        skin: "#f3c6a0",
+        hair: "sidepart",
+        hairColor: "#1e293b",
+        eyes: "friendly",
         mouth: "smile",
+        beard: "none",
         accessory: "none",
+        outfit: "collar",
+        shirtColor: "#1e293b",
         bg: color
       };
     }
 
     function buildAvatarSvg(av) {
-      const skin = av.skin || "#f4c7a1";
-      const hc = av.hairColor || "#1f2937";
+      const uid = "av" + Math.random().toString(36).slice(2, 7);
+      const skin = av.skin || "#f3c6a0";
+      const skinDark = adjustColor(skin, -22);
+      const skinDeep = adjustColor(skin, -36);
+      const hc = av.hairColor || "#1e293b";
+      const hcLight = adjustColor(hc, 28);
+      const hcDark = adjustColor(hc, -22);
+      const sc = av.shirtColor || "#1e293b";
+      const scDark = adjustColor(sc, -24);
       const bg = av.bg || "#4f46e5";
+      const bgDark = adjustColor(bg, -38);
+      const bgLight = adjustColor(bg, 32);
 
+      // Ropa y hombros
+      let outfitSvg = `<path d="M14 102 C16 78, 34 73, 50 73 C66 73, 84 78, 86 102 Z" fill="${sc}"/>`;
+      if (av.outfit === "collar") {
+        outfitSvg += `
+          <path d="M40 73 L50 86 L42 90 L35 76 Z" fill="#f8fafc"/>
+          <path d="M60 73 L50 86 L58 90 L65 76 Z" fill="#f8fafc"/>
+          <path d="M43 73 L50 83 L57 73 Z" fill="#e2e8f0"/>
+          <path d="M49 85 L51 85 L52 102 L48 102 Z" fill="${scDark}" opacity="0.5"/>`;
+      } else if (av.outfit === "hoodie") {
+        outfitSvg += `
+          <path d="M34 74 C36 86, 64 86, 66 74" fill="none" stroke="${scDark}" stroke-width="5" stroke-linecap="round"/>
+          <line x1="43" y1="81" x2="43" y2="96" stroke="#f8fafc" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+          <line x1="57" y1="81" x2="57" y2="96" stroke="#f8fafc" stroke-width="2" stroke-linecap="round" opacity="0.85"/>`;
+      } else if (av.outfit === "blazer") {
+        outfitSvg += `
+          <path d="M41 73 L50 97 L59 73 Z" fill="#f8fafc"/>
+          <path d="M35 75 L46 95 L38 98 L28 79 Z" fill="${scDark}"/>
+          <path d="M65 75 L54 95 L62 98 L72 79 Z" fill="${scDark}"/>`;
+      } else {
+        outfitSvg += `<path d="M39 74 Q50 83 61 74" fill="none" stroke="${scDark}" stroke-width="3.5" stroke-linecap="round"/>`;
+      }
+
+      // Pelo trasero y delantero
       let hairBack = "";
       let hairFront = "";
-      if (av.hair === "short") {
-        hairFront = `<path d="M26 42 C26 20, 74 20, 74 42 C70 30, 34 28, 26 42 Z" fill="${hc}" />`;
+      if (av.hair === "sidepart") {
+        hairBack = `<path d="M29 46 C27 25, 73 25, 71 46 Z" fill="${hcDark}"/>`;
+        hairFront = `
+          <path d="M29 45 C26 23, 46 16, 62 20 C72 23, 74 35, 71 45 C68 35, 62 29, 49 30 C39 31, 33 36, 29 45 Z" fill="${hc}"/>
+          <path d="M39 23 C48 20, 58 21, 65 26" stroke="${hcLight}" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.55"/>`;
+      } else if (av.hair === "short") {
+        hairFront = `
+          <path d="M29 44 C28 24, 42 19, 50 19 C58 19, 72 24, 71 44 C68 34, 62 30, 50 30 C38 30, 32 34, 29 44 Z" fill="${hc}"/>
+          <path d="M38 24 Q50 20 62 25" stroke="${hcLight}" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.5"/>`;
       } else if (av.hair === "curly") {
-        hairBack = `<circle cx="30" cy="36" r="12" fill="${hc}"/><circle cx="70" cy="36" r="12" fill="${hc}"/><circle cx="42" cy="24" r="12" fill="${hc}"/><circle cx="58" cy="24" r="12" fill="${hc}"/><circle cx="50" cy="22" r="12" fill="${hc}"/>`;
+        hairBack = `
+          <circle cx="32" cy="36" r="10" fill="${hcDark}"/>
+          <circle cx="68" cy="36" r="10" fill="${hcDark}"/>
+          <circle cx="39" cy="24" r="10" fill="${hc}"/>
+          <circle cx="50" cy="20" r="11" fill="${hc}"/>
+          <circle cx="61" cy="24" r="10" fill="${hc}"/>`;
+        hairFront = `
+          <circle cx="34" cy="30" r="6" fill="${hc}"/>
+          <circle cx="45" cy="26" r="6.5" fill="${hc}"/>
+          <circle cx="56" cy="26" r="6.5" fill="${hc}"/>
+          <circle cx="66" cy="30" r="6" fill="${hc}"/>
+          <path d="M46 21 Q50 18 54 21" stroke="${hcLight}" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.5"/>`;
+      } else if (av.hair === "bob") {
+        hairBack = `<path d="M23 44 C23 20, 77 20, 77 44 L76 68 C74 71, 67 72, 65 68 L65 44 L35 44 L35 68 C33 72, 26 71, 24 68 Z" fill="${hcDark}"/>`;
+        hairFront = `<path d="M27 45 C27 22, 73 22, 73 45 C67 33, 56 29, 44 31 C36 33, 30 37, 27 45 Z" fill="${hc}"/>`;
       } else if (av.hair === "long") {
-        hairBack = `<path d="M22 44 C22 18, 78 18, 78 44 L80 80 L20 80 Z" fill="${hc}" />`;
-        hairFront = `<path d="M27 42 C32 28, 68 28, 73 42 C66 32, 34 32, 27 42 Z" fill="${hc}" />`;
+        hairBack = `<path d="M22 44 C22 18, 78 18, 78 44 L80 86 C75 88, 69 85, 68 79 L68 46 L32 46 L32 79 C31 85, 25 88, 20 86 Z" fill="${hcDark}"/>`;
+        hairFront = `<path d="M28 45 C29 24, 52 20, 62 24 C70 28, 73 36, 72 45 C67 34, 55 30, 44 32 C36 34, 31 38, 28 45 Z" fill="${hc}"/>`;
       } else if (av.hair === "bun") {
-        hairBack = `<circle cx="50" cy="18" r="12" fill="${hc}"/>`;
-        hairFront = `<path d="M26 42 C26 22, 74 22, 74 42 C66 31, 34 31, 26 42 Z" fill="${hc}" />`;
+        hairBack = `<circle cx="50" cy="17" r="10.5" fill="${hc}"/><circle cx="53" cy="14" r="3" fill="${hcLight}" opacity="0.45"/>`;
+        hairFront = `<path d="M29 44 C29 23, 71 23, 71 44 C66 33, 56 29, 50 29 C44 29, 34 33, 29 44 Z" fill="${hc}"/>`;
       } else if (av.hair === "cap") {
-        hairFront = `<path d="M24 38 C24 19, 76 19, 76 38 Z" fill="${hc}" /><rect x="20" y="36" width="60" height="7" rx="3.5" fill="${hc}" />`;
+        hairFront = `
+          <path d="M26 39 C26 20, 74 20, 74 39 Z" fill="${hc}"/>
+          <path d="M22 38 C32 34, 68 34, 78 38 C76 42, 24 42, 22 38 Z" fill="${hcDark}"/>
+          <circle cx="50" cy="22" r="2.3" fill="${hcLight}"/>`;
+      } else if (av.hair === "beanie") {
+        hairFront = `
+          <path d="M27 38 C27 17, 73 17, 73 38 Z" fill="${hc}"/>
+          <rect x="26" y="34" width="48" height="9" rx="4.5" fill="${hcDark}"/>`;
       }
 
-      let eyes = `<circle cx="40" cy="48" r="3.2" fill="#1c1917"/><circle cx="60" cy="48" r="3.2" fill="#1c1917"/>`;
-      if (av.eyes === "wink") {
-        eyes = `<path d="M35 48 Q40 44 45 48" stroke="#1c1917" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="60" cy="48" r="3.2" fill="#1c1917"/>`;
-      } else if (av.eyes === "big") {
-        eyes = `<circle cx="40" cy="48" r="4.6" fill="#fff"/><circle cx="40" cy="48" r="2.6" fill="#1c1917"/><circle cx="60" cy="48" r="4.6" fill="#fff"/><circle cx="60" cy="48" r="2.6" fill="#1c1917"/>`;
-      } else if (av.eyes === "cool") {
-        eyes = `<path d="M35 48 L45 48" stroke="#1c1917" stroke-width="3" stroke-linecap="round"/><path d="M55 48 L65 48" stroke="#1c1917" stroke-width="3" stroke-linecap="round"/>`;
+      // Cejas y ojos
+      let brows = `
+        <path d="M35 42 Q40 40 44.5 42" stroke="${hcDark}" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+        <path d="M55.5 42 Q60 40 65 42" stroke="${hcDark}" stroke-width="2.1" fill="none" stroke-linecap="round"/>`;
+      let eyes = `
+        <ellipse cx="40" cy="48" rx="3.1" ry="3.4" fill="#1e293b"/>
+        <circle cx="41.1" cy="46.9" r="1.1" fill="#ffffff"/>
+        <ellipse cx="60" cy="48" rx="3.1" ry="3.4" fill="#1e293b"/>
+        <circle cx="61.1" cy="46.9" r="1.1" fill="#ffffff"/>`;
+
+      if (av.eyes === "confident") {
+        brows = `
+          <path d="M35 41.5 L44.5 43" stroke="${hcDark}" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+          <path d="M55.5 43 L65 41.5" stroke="${hcDark}" stroke-width="2.3" fill="none" stroke-linecap="round"/>`;
+      } else if (av.eyes === "wink") {
+        eyes = `
+          <path d="M36 48 Q40 44.5 44 48" stroke="#1e293b" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <ellipse cx="60" cy="48" rx="3.1" ry="3.4" fill="#1e293b"/>
+          <circle cx="61.1" cy="46.9" r="1.1" fill="#ffffff"/>`;
+      } else if (av.eyes === "raised") {
+        brows = `
+          <path d="M35 40.5 Q40 37.5 44.5 40.5" stroke="${hcDark}" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+          <path d="M55.5 41.5 Q60 39.5 65 41.5" stroke="${hcDark}" stroke-width="2.1" fill="none" stroke-linecap="round"/>`;
       }
 
-      let mouth = `<path d="M40 60 Q50 68 60 60" stroke="#1c1917" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      // Boca
+      let mouth = `<path d="M43 60 Q50 66 57 60" stroke="${skinDeep}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
       if (av.mouth === "grin") {
-        mouth = `<path d="M38 58 Q50 72 62 58 Z" fill="#fff" stroke="#1c1917" stroke-width="2.5" stroke-linejoin="round"/>`;
+        mouth = `<path d="M42 58.5 Q50 68 58 58.5 Z" fill="#ffffff" stroke="${skinDeep}" stroke-width="1.8" stroke-linejoin="round"/>`;
+      } else if (av.mouth === "smirk") {
+        mouth = `<path d="M44 61.5 Q52 63.5 57.5 59" stroke="${skinDeep}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
       } else if (av.mouth === "neutral") {
-        mouth = `<path d="M42 62 L58 60" stroke="#1c1917" stroke-width="3" stroke-linecap="round"/>`;
-      } else if (av.mouth === "wow") {
-        mouth = `<circle cx="50" cy="63" r="4.8" fill="#1c1917"/>`;
+        mouth = `<path d="M44 61.5 L56 61.5" stroke="${skinDeep}" stroke-width="2.2" stroke-linecap="round"/>`;
       }
 
+      // Vello facial
+      let beard = "";
+      if (av.beard === "stubble") {
+        beard = `<path d="M31 54 C31 66, 40 72, 50 72 C60 72, 69 66, 69 54 C67 62, 60 67, 50 67 C40 67, 33 62, 31 54 Z" fill="${hc}" opacity="0.22"/>`;
+      } else if (av.beard === "full") {
+        beard = `<path d="M30 52 C30 67, 40 75, 50 75 C60 75, 70 67, 70 52 C68 57, 65 60, 62 60 C60 60, 56 57, 50 57 C44 57, 40 60, 38 60 C35 60, 32 57, 30 52 Z" fill="${hc}" opacity="0.92"/>`;
+      } else if (av.beard === "goatee") {
+        beard = `<path d="M42 59 C43 70, 57 70, 58 59 C55 62, 45 62, 42 59 Z" fill="${hc}" opacity="0.9"/>`;
+      } else if (av.beard === "mustache") {
+        beard = `<path d="M39 58 Q45 53.5 50 56.5 Q55 53.5 61 58 Q56 59.5 50 57.8 Q44 59.5 39 58 Z" fill="${hc}"/>`;
+      }
+
+      // Accesorios
       let acc = "";
       if (av.accessory === "glasses") {
-        acc = `<circle cx="40" cy="48" r="8.5" fill="none" stroke="#1c1917" stroke-width="2.5"/><circle cx="60" cy="48" r="8.5" fill="none" stroke="#1c1917" stroke-width="2.5"/><path d="M48.5 48 L51.5 48" stroke="#1c1917" stroke-width="2.5"/>`;
+        acc = `
+          <rect x="31.5" y="42.5" width="15.5" height="10.5" rx="3.2" fill="rgba(255,255,255,0.16)" stroke="#1e293b" stroke-width="2.1"/>
+          <rect x="53" y="42.5" width="15.5" height="10.5" rx="3.2" fill="rgba(255,255,255,0.16)" stroke="#1e293b" stroke-width="2.1"/>
+          <path d="M47 46.5 L53 46.5" stroke="#1e293b" stroke-width="2.1"/>`;
+      } else if (av.accessory === "round") {
+        acc = `
+          <circle cx="39.5" cy="48" r="7.2" fill="rgba(255,255,255,0.14)" stroke="#475569" stroke-width="2"/>
+          <circle cx="60.5" cy="48" r="7.2" fill="rgba(255,255,255,0.14)" stroke="#475569" stroke-width="2"/>
+          <path d="M46.7 48 L53.3 48" stroke="#475569" stroke-width="2"/>`;
       } else if (av.accessory === "sunglasses") {
-        acc = `<rect x="30" y="42" width="18" height="12" rx="4" fill="#111827"/><rect x="52" y="42" width="18" height="12" rx="4" fill="#111827"/><path d="M48 47 L52 47" stroke="#111827" stroke-width="3"/>`;
-      } else if (av.accessory === "mustache") {
-        acc = `<path d="M36 58 Q43 52 50 56 Q57 52 64 58 Q57 61 50 58 Q43 61 36 58 Z" fill="${hc}"/>`;
-      } else if (av.accessory === "blush") {
-        acc = `<circle cx="33" cy="56" r="4.2" fill="#f43f5e" opacity="0.35"/><circle cx="67" cy="56" r="4.2" fill="#f43f5e" opacity="0.35"/>`;
+        acc = `
+          <path d="M30 43.5 L47 43.5 L46 52 C44 54, 34 54, 31.5 51.5 Z" fill="#0f172a"/>
+          <path d="M53 43.5 L70 43.5 L68.5 51.5 C66 54, 56 54, 54 52 Z" fill="#0f172a"/>
+          <path d="M47 45.5 L53 45.5" stroke="#0f172a" stroke-width="2.6"/>
+          <path d="M33 45.5 L38 45.5" stroke="#94a3b8" stroke-width="1.3" opacity="0.7" stroke-linecap="round"/>
+          <path d="M56 45.5 L61 45.5" stroke="#94a3b8" stroke-width="1.3" opacity="0.7" stroke-linecap="round"/>`;
+      } else if (av.accessory === "earrings") {
+        acc = `
+          <circle cx="29" cy="57" r="2.6" fill="none" stroke="#f59e0b" stroke-width="1.8"/>
+          <circle cx="71" cy="57" r="2.6" fill="none" stroke="#f59e0b" stroke-width="1.8"/>`;
       }
 
       return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100" height="100" fill="${bg}"/>
+        <defs>
+          <radialGradient id="${uid}bg" cx="35%" cy="25%" r="80%">
+            <stop offset="0%" stop-color="${bgLight}"/>
+            <stop offset="55%" stop-color="${bg}"/>
+            <stop offset="100%" stop-color="${bgDark}"/>
+          </radialGradient>
+        </defs>
+        <rect width="100" height="100" fill="url(#${uid}bg)"/>
+        <circle cx="50" cy="48" r="36" fill="#ffffff" opacity="0.08"/>
         ${hairBack}
-        <path d="M22 100 C22 76, 78 76, 78 100 Z" fill="#ffffff" opacity="0.24"/>
-        <circle cx="50" cy="50" r="24" fill="${skin}"/>
-        ${hairFront}
-        ${eyes}
-        ${acc}
+        ${outfitSvg}
+        <!-- Cuello con sombra -->
+        <rect x="42" y="64" width="16" height="14" rx="5" fill="${skinDark}"/>
+        <path d="M42 66 C45 71, 55 71, 58 66 Z" fill="${skinDeep}" opacity="0.35"/>
+        <!-- Orejas -->
+        <circle cx="30" cy="49" r="5.2" fill="${skinDark}"/>
+        <circle cx="70" cy="49" r="5.2" fill="${skinDark}"/>
+        <!-- Rostro con proporción más estilizada -->
+        <path d="M30 43 C30 26, 70 26, 70 43 L69 51 C69 65, 59 71, 50 71 C41 71, 31 65, 31 51 Z" fill="${skin}"/>
+        <!-- Rubor sutil -->
+        <ellipse cx="37" cy="54" rx="4.2" ry="2.2" fill="#f43f5e" opacity="0.14"/>
+        <ellipse cx="63" cy="54" rx="4.2" ry="2.2" fill="#f43f5e" opacity="0.14"/>
+        <!-- Nariz -->
+        <path d="M50 47 L48.5 54 Q50 55.5 51.8 54" stroke="${skinDeep}" stroke-width="1.7" fill="none" stroke-linecap="round" opacity="0.7"/>
+        ${beard}
         ${mouth}
+        ${brows}
+        ${eyes}
+        ${hairFront}
+        ${acc}
       </svg>`;
     }
 
@@ -1042,6 +1329,124 @@
             <textarea id="resp-text" placeholder="...y entonces decidió..." required>${myResp ? escapeHtml(myResp.text) : ""}</textarea>
             <button type="submit" class="btn">${myResp ? "Actualizar mi aporte" : "Añadir a la cadena"}</button>
           </form>`;
+      } else if (ch.type === "mito") {
+        const myVote = myResp ? myResp.text : "";
+        const entries = Object.entries(responses);
+        const total = entries.length;
+        const realCount = entries.filter(([, r]) => r.text === "real").length;
+        const invCount = entries.filter(([, r]) => r.text === "inventado").length;
+        const realPct = total ? Math.round((realCount / total) * 100) : 0;
+        const invPct = total ? 100 - realPct : 0;
+        const isRevealed = ch.mitoRevealed === "onvote" ? !!myResp : !!ch.revealed;
+
+        bodyHtml += `
+          <div class="mito-buttons">
+            <button type="button" class="mito-btn real ${myVote === "real" ? "selected" : ""}" data-mito="real">
+              <span style="font-size:1.4rem;">✅</span>
+              <span>Real</span>
+            </button>
+            <button type="button" class="mito-btn inventado ${myVote === "inventado" ? "selected" : ""}" data-mito="inventado">
+              <span style="font-size:1.4rem;">❌</span>
+              <span>Inventado</span>
+            </button>
+          </div>`;
+
+        if (total > 0) {
+          bodyHtml += `
+            <div style="margin-top:8px;">
+              <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700;">
+                <span style="color:#059669;">Real: ${realCount} (${realPct}%)</span>
+                <span style="color:#dc2626;">Inventado: ${invCount} (${invPct}%)</span>
+              </div>
+              <div class="mito-bar-wrap">
+                <div class="mito-bar-real" style="width:${realPct}%"></div>
+                <div class="mito-bar-inv" style="width:${invPct}%"></div>
+              </div>
+            </div>`;
+        }
+
+        if (isRevealed && ch.mitoAnswer) {
+          const hit = myVote && myVote === ch.mitoAnswer;
+          const answerLabel = ch.mitoAnswer === "real" ? "✅ REAL (Verdad)" : "❌ INVENTADO (Mito)";
+          bodyHtml += `
+            <div class="verdict-box ${myVote ? (hit ? "correct" : "wrong") : ""}">
+              <div style="font-weight:800; font-size:0.95rem; margin-bottom:4px;">
+                Veredicto: ${answerLabel}
+                ${myVote ? (hit ? " — ¡Acertaste! 🎉" : " — ¡Casi!") : ""}
+              </div>
+              ${ch.mitoExplanation ? `<div class="muted" style="color:var(--text); opacity:0.9;">${escapeHtml(ch.mitoExplanation)}</div>` : ""}
+            </div>`;
+        } else if (currentUser.role === "admin") {
+          bodyHtml += `
+            <div style="margin-top:12px;">
+              <button type="button" id="admin-reveal-mito-btn" class="btn btn-outline btn-sm">👁️ Revelar veredicto a todos</button>
+            </div>`;
+        } else if (myVote) {
+          bodyHtml += `<p class="muted" style="margin-top:10px;">Voto registrado. Esperando a que el administrador revele el veredicto.</p>`;
+        }
+
+        if (entries.length) {
+          bodyHtml += `<div style="margin-top:16px;"><strong style="font-size:0.86rem;">Participación (${entries.length})</strong>`;
+          bodyHtml += entries.map(([uname, r]) => {
+            const author = allUsers[uname] || { name: uname, initials: "??", color: "#94a3b8" };
+            const label = r.text === "real" ? "votó Real ✅" : "votó Inventado ❌";
+            return `
+              <div class="response-item">
+                <div class="response-author">
+                  ${avatarSpanHtml(author, "avatar-sm")}
+                  <span>${escapeHtml(author.name)} <span class="muted">${label}</span></span>
+                </div>
+              </div>`;
+          }).join("") + `</div>`;
+        }
+      } else if (ch.type === "zoom") {
+        const unlocked = !!myResp || !!ch.revealed;
+        const zLevel = ch.zoomLevel || 4;
+        const zX = ch.zoomX ?? 50;
+        const zY = ch.zoomY ?? 50;
+        const imgStyle = unlocked
+          ? `transform: scale(1); transform-origin: ${zX}% ${zY}%;`
+          : `transform: scale(${zLevel}); transform-origin: ${zX}% ${zY}%;`;
+
+        if (ch.zoomPhotoData) {
+          bodyHtml += `
+            <div class="zoom-viewport">
+              <img id="zoom-live-img" src="${ch.zoomPhotoData}" style="${imgStyle}" alt="Pista visual" />
+              <span class="zoom-badge">${unlocked ? "Foto completa revelada" : `Zoom ${zLevel}x`}</span>
+            </div>`;
+        } else {
+          bodyHtml += `<p class="muted">No hay foto cargada para este reto todavía.</p>`;
+        }
+
+        bodyHtml += `
+          <form id="resp-form" style="margin-top:12px;">
+            <label for="resp-text">${myResp ? "Tu intento (enviado)" : "¿Qué crees que es esta imagen?"}</label>
+            <input id="resp-text" type="text" placeholder="Escribe tu respuesta para revelar la foto..." value="${myResp ? escapeHtml(myResp.text) : ""}" required />
+            <button type="submit" class="btn">${myResp ? "Actualizar mi respuesta" : "Adivinar y revelar foto 🔍"}</button>
+          </form>`;
+
+        if (unlocked && ch.zoomSolution) {
+          bodyHtml += `
+            <div class="verdict-box correct">
+              <strong>Solución:</strong> ${escapeHtml(ch.zoomSolution)}
+            </div>`;
+        }
+
+        const entries = Object.entries(responses);
+        if (entries.length) {
+          bodyHtml += `<div style="margin-top:16px;"><strong style="font-size:0.86rem;">Respuestas (${entries.length})</strong>`;
+          bodyHtml += entries.map(([uname, r]) => {
+            const author = allUsers[uname] || { name: uname, initials: "??", color: "#94a3b8" };
+            return `
+              <div class="response-item">
+                <div class="response-author">
+                  ${avatarSpanHtml(author, "avatar-sm")}
+                  <span>${escapeHtml(author.name)}</span>
+                </div>
+                <div>${unlocked ? escapeHtml(r.text) : "<i>Respuesta enviada (adivina primero para leerla)</i>"}</div>
+              </div>`;
+          }).join("") + `</div>`;
+        }
       }
 
       container.innerHTML = `
@@ -1056,6 +1461,22 @@
           await saveResponse({ text: btn.dataset.vote, ts: Date.now() });
         });
       });
+
+      container.querySelectorAll("[data-mito]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          await saveResponse({ text: btn.dataset.mito, ts: Date.now() });
+        });
+      });
+
+      const revealBtn = document.getElementById("admin-reveal-mito-btn");
+      if (revealBtn) {
+        revealBtn.addEventListener("click", async () => {
+          ch.revealed = true;
+          await setDoc(doc(db, COL_CHALLENGES, activeDate), ch);
+          showToast("Veredicto revelado para todos");
+          renderChallenge();
+        });
+      }
 
       const respForm = document.getElementById("resp-form");
       if (respForm) {
@@ -1184,13 +1605,14 @@
       draftAvatar = { ...defaultAvatar(currentUser.color), ...(currentUser.avatar || {}) };
       document.getElementById("pf-name").value = currentUser.name;
       document.getElementById("pf-initials").value = currentUser.initials;
-      document.getElementById("av-hair").value = draftAvatar.hair;
-      document.getElementById("av-eyes").value = draftAvatar.eyes;
-      document.getElementById("av-accessory").value = draftAvatar.accessory;
-      document.getElementById("av-mouth").value = draftAvatar.mouth;
+      ["hair", "eyes", "mouth", "beard", "accessory", "outfit"].forEach(k => {
+        const el = document.getElementById("av-" + k);
+        if (el) el.value = draftAvatar[k] || el.options[0].value;
+      });
 
       renderSwatches("swatches-skin", SKIN_TONES, draftAvatar.skin, c => draftAvatar.skin = c);
       renderSwatches("swatches-hair", HAIR_COLORS, draftAvatar.hairColor, c => draftAvatar.hairColor = c);
+      renderSwatches("swatches-shirt", SHIRT_COLORS, draftAvatar.shirtColor, c => draftAvatar.shirtColor = c);
       renderSwatches("swatches-bg", BG_COLORS, draftAvatar.bg, c => draftAvatar.bg = c);
       updateAvatarPreview();
     }
@@ -1198,10 +1620,9 @@
     ["pf-name", "pf-initials"].forEach(id => {
       document.getElementById(id).addEventListener("input", updateAvatarPreview);
     });
-    ["av-hair", "av-eyes", "av-accessory", "av-mouth"].forEach(id => {
-      const key = id.replace("av-", "");
-      document.getElementById(id).addEventListener("change", e => {
-        draftAvatar[key] = e.target.value;
+    ["hair", "eyes", "mouth", "beard", "accessory", "outfit"].forEach(k => {
+      document.getElementById("av-" + k).addEventListener("change", e => {
+        draftAvatar[k] = e.target.value;
         updateAvatarPreview();
       });
     });
@@ -1216,19 +1637,22 @@
       draftAvatar = {
         mode: "svg",
         skin: pick(SKIN_TONES),
-        hair: pick(["short", "curly", "long", "bun", "cap", "none"]),
+        hair: pick(["sidepart", "short", "curly", "bob", "long", "bun", "cap", "beanie", "none"]),
         hairColor: pick(HAIR_COLORS),
-        eyes: pick(["happy", "wink", "big", "cool"]),
-        mouth: pick(["smile", "grin", "neutral", "wow"]),
-        accessory: pick(["none", "glasses", "sunglasses", "mustache", "blush"]),
+        eyes: pick(["friendly", "confident", "wink", "raised"]),
+        mouth: pick(["smile", "grin", "smirk", "neutral"]),
+        beard: pick(["none", "none", "none", "stubble", "full", "goatee", "mustache"]),
+        accessory: pick(["none", "none", "glasses", "round", "sunglasses", "earrings"]),
+        outfit: pick(["crew", "collar", "hoodie", "blazer"]),
+        shirtColor: pick(SHIRT_COLORS),
         bg: pick(BG_COLORS)
       };
-      document.getElementById("av-hair").value = draftAvatar.hair;
-      document.getElementById("av-eyes").value = draftAvatar.eyes;
-      document.getElementById("av-accessory").value = draftAvatar.accessory;
-      document.getElementById("av-mouth").value = draftAvatar.mouth;
+      ["hair", "eyes", "mouth", "beard", "accessory", "outfit"].forEach(k => {
+        document.getElementById("av-" + k).value = draftAvatar[k];
+      });
       renderSwatches("swatches-skin", SKIN_TONES, draftAvatar.skin, c => draftAvatar.skin = c);
       renderSwatches("swatches-hair", HAIR_COLORS, draftAvatar.hairColor, c => draftAvatar.hairColor = c);
+      renderSwatches("swatches-shirt", SHIRT_COLORS, draftAvatar.shirtColor, c => draftAvatar.shirtColor = c);
       renderSwatches("swatches-bg", BG_COLORS, draftAvatar.bg, c => draftAvatar.bg = c);
       updateAvatarPreview();
     });
@@ -1281,10 +1705,54 @@
     // =========================================================================
     // ADMIN
     // =========================================================================
+    function syncAdminTypeFields() {
+      const t = document.getElementById("ch-type").value;
+      document.getElementById("admin-mito-fields").classList.toggle("hidden", t !== "mito");
+      document.getElementById("admin-zoom-fields").classList.toggle("hidden", t !== "zoom");
+    }
+    document.getElementById("ch-type").addEventListener("change", syncAdminTypeFields);
+
+    function updateAdminZoomPreview() {
+      const z = document.getElementById("ch-zoom-level").value;
+      const x = document.getElementById("ch-zoom-x").value;
+      const y = document.getElementById("ch-zoom-y").value;
+      document.getElementById("zoom-level-lbl").textContent = `${z}x`;
+      document.getElementById("zoom-x-lbl").textContent = `${x}%`;
+      document.getElementById("zoom-y-lbl").textContent = `${y}%`;
+
+      const img = document.getElementById("admin-zoom-preview-img");
+      const wrap = document.getElementById("admin-zoom-preview-wrap");
+      if (adminZoomPhotoData) {
+        wrap.classList.remove("hidden");
+        img.src = adminZoomPhotoData;
+        img.style.transform = `scale(${z})`;
+        img.style.transformOrigin = `${x}% ${y}%`;
+      } else {
+        wrap.classList.add("hidden");
+      }
+    }
+
+    ["ch-zoom-level", "ch-zoom-x", "ch-zoom-y"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updateAdminZoomPreview);
+    });
+
+    document.getElementById("ch-zoom-file").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      showToast("Cargando vista previa...");
+      adminZoomPhotoData = await compressImageToBase64(file);
+      updateAdminZoomPreview();
+    });
+
     document.getElementById("random-idea-btn").addEventListener("click", () => {
       const idea = IDEAS[Math.floor(Math.random() * IDEAS.length)];
       document.getElementById("ch-type").value = idea.type;
       document.getElementById("ch-prompt").value = idea.prompt;
+      syncAdminTypeFields();
+      if (idea.type === "mito") {
+        document.getElementById("ch-mito-answer").value = idea.mitoAnswer || "real";
+        document.getElementById("ch-mito-explanation").value = idea.mitoExplanation || "";
+      }
     });
 
     document.getElementById("admin-challenge-form").addEventListener("submit", async (e) => {
@@ -1302,6 +1770,25 @@
       try {
         const existing = allChallenges[dateStr] || { responses: {} };
         const data = { type, prompt, responses: existing.responses || {} };
+
+        if (type === "mito") {
+          data.mitoAnswer = document.getElementById("ch-mito-answer").value;
+          data.mitoRevealed = document.getElementById("ch-mito-revealed").value;
+          data.mitoExplanation = document.getElementById("ch-mito-explanation").value.trim();
+          data.revealed = existing.revealed || false;
+        } else if (type === "zoom") {
+          const photo = adminZoomPhotoData || existing.zoomPhotoData || "";
+          if (!photo) {
+            showToast("Sube una foto para el reto de Zoom extremo");
+            return;
+          }
+          data.zoomPhotoData = photo;
+          data.zoomLevel = parseFloat(document.getElementById("ch-zoom-level").value);
+          data.zoomX = parseInt(document.getElementById("ch-zoom-x").value, 10);
+          data.zoomY = parseInt(document.getElementById("ch-zoom-y").value, 10);
+          data.zoomSolution = document.getElementById("ch-zoom-solution").value.trim();
+        }
+
         await setDoc(doc(db, COL_CHALLENGES, dateStr), data);
         allChallenges[dateStr] = data;
         showToast(`Reto guardado para ${dateStr}`);
