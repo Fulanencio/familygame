@@ -236,10 +236,22 @@
       border-radius: 18px; overflow: hidden; position: relative;
       border: 2px solid var(--border); background: #000; box-shadow: var(--shadow);
     }
-    .zoom-viewport img {
+    .zoom-viewport {
+      -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    }
+    .zoom-viewport img, .zoom-viewport canvas {
       width: 100%; height: 100%; object-fit: cover; display: block;
+      pointer-events: none; -webkit-user-drag: none; user-drag: none;
       transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .date-status-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 10px 14px; border-radius: 14px; margin-bottom: 14px;
+      border: 1px solid var(--border); background: var(--card-soft);
+      font-size: 0.85rem; font-weight: 700;
+    }
+    .date-status-banner.future { border-color: rgba(79, 70, 229, 0.35); background: rgba(79, 70, 229, 0.08); color: var(--primary); }
+    .date-status-banner.past { border-color: rgba(120, 113, 108, 0.35); color: var(--muted); }
     .zoom-badge {
       position: absolute; top: 10px; left: 10px;
       background: rgba(15, 23, 42, 0.72); color: #fff;
@@ -823,6 +835,39 @@
       return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
     }
 
+    function drawCroppedZoomCanvas(canvas, imgSrc, zoomLevel, zoomX, zoomY) {
+      if (!canvas || !imgSrc) return;
+      const img = new Image();
+      img.onload = () => {
+        const z = Math.max(1.5, Number(zoomLevel) || 4);
+        const cx = Math.min(0.95, Math.max(0.05, (Number(zoomX ?? 50)) / 100));
+        const cy = Math.min(0.95, Math.max(0.05, (Number(zoomY ?? 50)) / 100));
+
+        const targetW = canvas.clientWidth || 440;
+        const targetH = canvas.clientHeight || 300;
+        const aspect = targetW / targetH;
+
+        let cropW = img.width / z;
+        let cropH = cropW / aspect;
+        if (cropH > img.height / z) {
+          cropH = img.height / z;
+          cropW = cropH * aspect;
+        }
+        cropW = Math.min(img.width, cropW);
+        cropH = Math.min(img.height, cropH);
+
+        const sx = Math.min(img.width - cropW, Math.max(0, cx * img.width - cropW / 2));
+        const sy = Math.min(img.height - cropH, Math.max(0, cy * img.height - cropH / 2));
+
+        canvas.width = Math.round(targetW * Math.min(window.devicePixelRatio || 1, 2));
+        canvas.height = Math.round(targetH * Math.min(window.devicePixelRatio || 1, 2));
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, sx, sy, cropW, cropH, 0, 0, canvas.width, canvas.height);
+      };
+      img.src = imgSrc;
+    }
+
     function compressImageToBase64(file, maxWidth = 760, quality = 0.68) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1206,7 +1251,12 @@
     // RETO DIARIO
     // =========================================================================
     function renderChallenge() {
-      const isToday = activeDate === getTodayStr();
+      const todayStr = getTodayStr();
+      const isToday = activeDate === todayStr;
+      const isFuture = activeDate > todayStr;
+      const isPast = activeDate < todayStr;
+      const canPlay = isToday;
+
       document.getElementById("active-date-label").textContent = isToday
         ? `Hoy · ${activeDate}`
         : `Fecha · ${activeDate}`;
@@ -1227,6 +1277,18 @@
         return;
       }
 
+      if (isFuture && currentUser.role !== "admin") {
+        const fMeta = TYPE_META[ch.type] || TYPE_META.pregunta;
+        container.innerHTML = `
+          <div class="card challenge-card" style="--accent:${fMeta.color}; text-align:center; padding:38px 20px;">
+            <span class="type-badge ${fMeta.cls}">${fMeta.label}</span>
+            <div style="font-size:2.3rem; margin:14px 0 8px;">🔒</div>
+            <h3 style="margin-bottom:6px;">Reto programado para el ${escapeHtml(activeDate)}</h3>
+            <p class="muted">Esta actividad se activará automáticamente cuando llegue su día.</p>
+          </div>`;
+        return;
+      }
+
       const meta = TYPE_META[ch.type] || TYPE_META.pregunta;
       const responses = ch.responses || {};
       const myResp = responses[currentUser.username];
@@ -1236,7 +1298,7 @@
         const userList = Object.values(allUsers);
         const selected = myResp ? myResp.text : "";
         bodyHtml += `<div class="vote-grid">` + userList.map(u => `
-          <button type="button" class="vote-option ${selected === u.username ? "selected" : ""}" data-vote="${escapeHtml(u.username)}">
+          <button type="button" class="vote-option ${selected === u.username ? "selected" : ""}" ${canPlay ? `data-vote="${escapeHtml(u.username)}"` : "disabled style=\"opacity:0.75;cursor:not-allowed;\" "}>
             ${avatarSpanHtml(u)}
             <span>${escapeHtml(u.name)}</span>
           </button>
@@ -1258,7 +1320,7 @@
           }).join("") + `</div>`;
         }
       } else if (ch.type === "pregunta") {
-        bodyHtml += `
+        if (canPlay) bodyHtml += `
           <form id="resp-form" style="margin-top:14px;">
             <textarea id="resp-text" placeholder="Escribe tu respuesta..." required>${myResp ? escapeHtml(myResp.text) : ""}</textarea>
             <button type="submit" class="btn">${myResp ? "Actualizar mi respuesta" : "Enviar respuesta"}</button>
@@ -1280,8 +1342,8 @@
           }).join("") + `</div>`;
         }
       } else if (ch.type === "foto") {
-        const unlocked = !!myResp;
-        bodyHtml += `
+        const unlocked = !!myResp || isPast;
+        if (canPlay) bodyHtml += `
           <form id="photo-form" style="margin-top:14px;">
             <label for="photo-input">${unlocked ? "Cambiar mi foto" : "Sube tu foto para desbloquear las de los demás"}</label>
             <input id="photo-input" type="file" accept="image/*" required />
@@ -1323,7 +1385,7 @@
         });
         bodyHtml += `</div>`;
 
-        bodyHtml += `
+        if (canPlay) bodyHtml += `
           <form id="resp-form">
             <label for="resp-text">${myResp ? "Editar tu trozo de la historia" : "Continúa la historia (1 o 2 frases)"}</label>
             <textarea id="resp-text" placeholder="...y entonces decidió..." required>${myResp ? escapeHtml(myResp.text) : ""}</textarea>
@@ -1341,11 +1403,11 @@
 
         bodyHtml += `
           <div class="mito-buttons">
-            <button type="button" class="mito-btn real ${myVote === "real" ? "selected" : ""}" data-mito="real">
+            <button type="button" class="mito-btn real ${myVote === "real" ? "selected" : ""}" ${canPlay ? `data-mito="real"` : "disabled"}>
               <span style="font-size:1.4rem;">✅</span>
               <span>Real</span>
             </button>
-            <button type="button" class="mito-btn inventado ${myVote === "inventado" ? "selected" : ""}" data-mito="inventado">
+            <button type="button" class="mito-btn inventado ${myVote === "inventado" ? "selected" : ""}" ${canPlay ? `data-mito="inventado"` : "disabled"}>
               <span style="font-size:1.4rem;">❌</span>
               <span>Inventado</span>
             </button>
@@ -1400,30 +1462,35 @@
           }).join("") + `</div>`;
         }
       } else if (ch.type === "zoom") {
-        const unlocked = !!myResp || !!ch.revealed;
+        const unlocked = !!myResp || !!ch.revealed || isPast;
         const zLevel = ch.zoomLevel || 4;
         const zX = ch.zoomX ?? 50;
         const zY = ch.zoomY ?? 50;
-        const imgStyle = unlocked
-          ? `transform: scale(1); transform-origin: ${zX}% ${zY}%;`
-          : `transform: scale(${zLevel}); transform-origin: ${zX}% ${zY}%;`;
 
         if (ch.zoomPhotoData) {
-          bodyHtml += `
-            <div class="zoom-viewport">
-              <img id="zoom-live-img" src="${ch.zoomPhotoData}" style="${imgStyle}" alt="Pista visual" />
-              <span class="zoom-badge">${unlocked ? "Foto completa revelada" : `Zoom ${zLevel}x`}</span>
-            </div>`;
+          bodyHtml += unlocked
+            ? `
+              <div class="zoom-viewport">
+                <img src="${ch.zoomPhotoData}" draggable="false" alt="Foto completa revelada" />
+                <span class="zoom-badge">Foto completa revelada</span>
+              </div>`
+            : `
+              <div class="zoom-viewport" oncontextmenu="return false;">
+                <canvas id="zoom-crop-canvas"></canvas>
+                <span class="zoom-badge">Zoom ${zLevel}x · Recorte protegido</span>
+              </div>`;
         } else {
           bodyHtml += `<p class="muted">No hay foto cargada para este reto todavía.</p>`;
         }
 
-        bodyHtml += `
-          <form id="resp-form" style="margin-top:12px;">
-            <label for="resp-text">${myResp ? "Tu intento (enviado)" : "¿Qué crees que es esta imagen?"}</label>
-            <input id="resp-text" type="text" placeholder="Escribe tu respuesta para revelar la foto..." value="${myResp ? escapeHtml(myResp.text) : ""}" required />
-            <button type="submit" class="btn">${myResp ? "Actualizar mi respuesta" : "Adivinar y revelar foto 🔍"}</button>
-          </form>`;
+        if (canPlay) {
+          bodyHtml += `
+            <form id="resp-form" style="margin-top:12px;">
+              <label for="resp-text">${myResp ? "Tu intento (enviado)" : "¿Qué crees que es esta imagen?"}</label>
+              <input id="resp-text" type="text" placeholder="Escribe tu respuesta para revelar la foto..." value="${myResp ? escapeHtml(myResp.text) : ""}" required />
+              <button type="submit" class="btn">${myResp ? "Actualizar mi respuesta" : "Adivinar y revelar foto 🔍"}</button>
+            </form>`;
+        }
 
         if (unlocked && ch.zoomSolution) {
           bodyHtml += `
@@ -1449,12 +1516,29 @@
         }
       }
 
+      const statusBanner = isFuture
+        ? `<div class="date-status-banner future"><span>🔒 Programado para el ${escapeHtml(activeDate)} (vista previa admin; se activa ese día)</span></div>`
+        : isPast
+          ? `<div class="date-status-banner past"><span>📜 Reto pasado · Solo lectura</span></div>`
+          : "";
+
       container.innerHTML = `
         <div class="card challenge-card" style="--accent:${meta.color}">
+          ${statusBanner}
           <span class="type-badge ${meta.cls}">${meta.label}</span>
           <h2 class="challenge-title">${escapeHtml(ch.prompt)}</h2>
           ${bodyHtml}
         </div>`;
+
+      if (ch && ch.type === "zoom" && ch.zoomPhotoData && !((!!myResp) || !!ch.revealed || isPast)) {
+        drawCroppedZoomCanvas(
+          document.getElementById("zoom-crop-canvas"),
+          ch.zoomPhotoData,
+          ch.zoomLevel || 4,
+          ch.zoomX ?? 50,
+          ch.zoomY ?? 50
+        );
+      }
 
       container.querySelectorAll("[data-vote]").forEach(btn => {
         btn.addEventListener("click", async () => {
@@ -1503,6 +1587,10 @@
     }
 
     async function saveResponse(payload) {
+      if (activeDate !== getTodayStr()) {
+        showToast("Solo se puede participar en el reto del día en curso");
+        return;
+      }
       const ch = allChallenges[activeDate];
       if (!ch) return;
       if (!ch.responses) ch.responses = {};
@@ -1720,13 +1808,19 @@
       document.getElementById("zoom-x-lbl").textContent = `${x}%`;
       document.getElementById("zoom-y-lbl").textContent = `${y}%`;
 
-      const img = document.getElementById("admin-zoom-preview-img");
       const wrap = document.getElementById("admin-zoom-preview-wrap");
-      if (adminZoomPhotoData) {
+      let canvas = document.getElementById("admin-zoom-preview-canvas");
+      if (!canvas) {
+        const oldImg = document.getElementById("admin-zoom-preview-img");
+        if (oldImg && oldImg.parentElement) {
+          canvas = document.createElement("canvas");
+          canvas.id = "admin-zoom-preview-canvas";
+          oldImg.replaceWith(canvas);
+        }
+      }
+      if (adminZoomPhotoData && canvas) {
         wrap.classList.remove("hidden");
-        img.src = adminZoomPhotoData;
-        img.style.transform = `scale(${z})`;
-        img.style.transformOrigin = `${x}% ${y}%`;
+        drawCroppedZoomCanvas(canvas, adminZoomPhotoData, z, x, y);
       } else {
         wrap.classList.add("hidden");
       }
