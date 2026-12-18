@@ -30,6 +30,12 @@
       --c-cadena: #059669;
       --c-mito: #d97706;
       --c-zoom: #0f766e;
+      --c-prefieres: #9333ea;
+      --c-misteriosa: #be123c;
+      --c-ranking: #2563eb;
+      --c-emojis: #ea580c;
+      --c-confesion: #475569;
+      --c-apuesta: #ca8a04;
     }
 
     [data-theme="dark"] {
@@ -191,6 +197,12 @@
     .bg-cadena { background: var(--c-cadena); }
     .bg-mito { background: var(--c-mito); }
     .bg-zoom { background: var(--c-zoom); }
+    .bg-prefieres { background: var(--c-prefieres); }
+    .bg-misteriosa { background: var(--c-misteriosa); }
+    .bg-ranking { background: var(--c-ranking); }
+    .bg-emojis { background: var(--c-emojis); }
+    .bg-confesion { background: var(--c-confesion); }
+    .bg-apuesta { background: var(--c-apuesta); }
 
     .challenge-card {
       position: relative;
@@ -434,6 +446,12 @@
           <span><i class="cal-dot bg-cadena"></i> Cadena</span>
           <span><i class="cal-dot bg-mito"></i> Verdad o mito</span>
           <span><i class="cal-dot bg-zoom"></i> Zoom extremo</span>
+          <span><i class="cal-dot bg-prefieres"></i> ¿Qué prefieres?</span>
+          <span><i class="cal-dot bg-misteriosa"></i> Foto misteriosa</span>
+          <span><i class="cal-dot bg-ranking"></i> Top 3</span>
+          <span><i class="cal-dot bg-emojis"></i> 3 emojis</span>
+          <span><i class="cal-dot bg-confesion"></i> Confesión</span>
+          <span><i class="cal-dot bg-apuesta"></i> Apuesta</span>
         </div>
       </div>
     </section>
@@ -583,6 +601,12 @@
                 <option value="cadena">Historia en cadena</option>
                 <option value="mito">Verdad o mito (historia/ciencia)</option>
                 <option value="zoom">La pista / Zoom extremo</option>
+                <option value="prefieres">⚖️ ¿Qué prefieres? (Dilema imposible)</option>
+                <option value="misteriosa">🕵️ Foto misteriosa (¿De quién es?)</option>
+                <option value="ranking">📊 Ranking / Top 3 del día</option>
+                <option value="emojis">⏱️ Reto de 3 emojis</option>
+                <option value="confesion">💬 Confesión anónima</option>
+                <option value="apuesta">🏆 Apuesta o predicción del día</option>
               </select>
             </div>
           </div>
@@ -640,6 +664,53 @@
               <p class="muted" style="font-size:0.76rem; margin-bottom:4px;">Vista previa de lo que verá la familia (sin revelar):</p>
               <div class="zoom-viewport" style="height:210px; max-width:300px; margin:0 auto;">
                 <img id="admin-zoom-preview-img" src="" alt="Vista previa zoom" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Campos extra: ¿QUÉ PREFIERES? -->
+          <div id="admin-prefieres-fields" class="card-soft hidden" style="margin-bottom: 12px;">
+            <div class="row-2">
+              <div>
+                <label for="ch-pref-a">Opción A</label>
+                <input id="ch-pref-a" type="text" placeholder="Ej: No volver a usar internet" />
+              </div>
+              <div>
+                <label for="ch-pref-b">Opción B</label>
+                <input id="ch-pref-b" type="text" placeholder="Ej: No volver a ver películas" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Campos extra: FOTO MISTERIOSA -->
+          <div id="admin-misteriosa-fields" class="card-soft hidden" style="margin-bottom: 12px;">
+            <label for="ch-mist-file">Foto misteriosa (se guardará comprimida en Firestore)</label>
+            <input id="ch-mist-file" type="file" accept="image/*" />
+            <div class="row-2">
+              <div>
+                <label for="ch-mist-owner">¿De quién es realmente?</label>
+                <select id="ch-mist-owner"></select>
+              </div>
+              <div>
+                <label for="ch-mist-note">Pista o contexto (se muestra al revelar)</label>
+                <input id="ch-mist-note" type="text" placeholder="Ej: Foto del verano de 2004" />
+              </div>
+            </div>
+            <div id="admin-mist-preview-wrap" class="hidden" style="text-align:center;">
+              <img id="admin-mist-preview-img" src="" alt="Vista previa foto misteriosa" style="max-height:190px; max-width:100%; border-radius:12px; border:1px solid var(--border);" />
+            </div>
+          </div>
+
+          <!-- Campos extra: APUESTA / PREDICCIÓN -->
+          <div id="admin-apuesta-fields" class="card-soft hidden" style="margin-bottom: 12px;">
+            <div class="row-2">
+              <div>
+                <label for="ch-apuesta-unit">Unidad o pista (opcional)</label>
+                <input id="ch-apuesta-unit" type="text" placeholder="Ej: °C, minutos, hora, €..." />
+              </div>
+              <div>
+                <label for="ch-apuesta-answer">Respuesta real (rellenar cuando se sepa)</label>
+                <input id="ch-apuesta-answer" type="text" placeholder="Ej: 18 °C o 19:35" />
               </div>
             </div>
           </div>
@@ -744,17 +815,68 @@
       pregunta: { label: "Pregunta",            cls: "bg-pregunta", color: "#7c3aed" },
       foto:     { label: "Foto del día",        cls: "bg-foto",     color: "#0284c7" },
       cadena:   { label: "Cadena",              cls: "bg-cadena",   color: "#059669" },
-      mito:     { label: "Verdad o mito",       cls: "bg-mito",     color: "#d97706" },
-      zoom:     { label: "Zoom extremo",        cls: "bg-zoom",     color: "#0f766e" }
+      mito:       { label: "Verdad o mito",       cls: "bg-mito",       color: "#d97706" },
+      zoom:       { label: "Zoom extremo",        cls: "bg-zoom",       color: "#0f766e" },
+      prefieres:  { label: "¿Qué prefieres?",     cls: "bg-prefieres",  color: "#9333ea" },
+      misteriosa: { label: "Foto misteriosa",     cls: "bg-misteriosa", color: "#be123c" },
+      ranking:    { label: "Ranking Top 3",       cls: "bg-ranking",    color: "#2563eb" },
+      emojis:     { label: "Reto de 3 emojis",    cls: "bg-emojis",     color: "#ea580c" },
+      confesion:  { label: "Confesión anónima",   cls: "bg-confesion",  color: "#475569" },
+      apuesta:    { label: "Apuesta del día",     cls: "bg-apuesta",    color: "#ca8a04" }
     };
 
     const IDEAS = [
+      // ¿Quién de nosotros?
       { type: "quien", prompt: "¿Quién de nosotros sobreviviría menos tiempo en una isla desierta?" },
       { type: "quien", prompt: "¿Quién de nosotros es más probable que se pierda con el GPS puesto?" },
+      { type: "quien", prompt: "¿Quién tardaría menos en hacerse amigo de un desconocido en un ascensor?" },
+      { type: "quien", prompt: "¿Quién es más probable que acabe en una película de acción por accidente?" },
+      { type: "quien", prompt: "¿Quién responde 'ya estoy saliendo' cuando todavía no se ha puesto los zapatos?" },
+      { type: "quien", prompt: "¿Quién ganaría un concurso de no reírse en una situación seria?" },
+      { type: "quien", prompt: "¿Quién es más probable que se olvide de qué venía a buscar a la cocina?" },
+      { type: "quien", prompt: "¿Quién sobreviviría mejor a un apocalipsis zombi?" },
+      { type: "quien", prompt: "¿Quién se compraría antes algo completamente inútil solo porque estaba en oferta?" },
+      { type: "quien", prompt: "¿Quién tendría más probabilidades de hacerse viral sin querer?" },
+      { type: "quien", prompt: "¿Quién se quedaría dormido primero viendo una película que él/ella mismo/a eligió?" },
+      { type: "quien", prompt: "¿Quién es más probable que adopte un animal callejero en mitad de un viaje?" },
+
+      // Preguntas locas / tontas
       { type: "pregunta", prompt: "¿Qué superpoder completamente inútil elegirías?" },
       { type: "pregunta", prompt: "Si tuvieras que comer solo un plato el resto del año, ¿cuál sería?" },
+      { type: "pregunta", prompt: "Si los animales pudieran hablar, ¿cuál crees que sería el más maleducado?" },
+      { type: "pregunta", prompt: "¿Qué objeto cotidiano crees que nos declararía la guerra si cobrara vida?" },
+      { type: "pregunta", prompt: "Si pudieras borrar un ruido del universo para siempre, ¿cuál eliminarías?" },
+      { type: "pregunta", prompt: "Si tuvieras que poner un nombre absurdo a una banda de música formada por nosotros, ¿cuál sería?" },
+      { type: "pregunta", prompt: "¿Qué película sería mucho mejor si el protagonista fuera un pato?" },
+      { type: "pregunta", prompt: "Si te dieran 10.000 € pero tuvieras que gastarlos en una sola hora en algo ridículo, ¿qué comprarías?" },
+      { type: "pregunta", prompt: "¿Cuál es la excusa más mala que has puesto alguna vez y aun así coló?" },
+      { type: "pregunta", prompt: "Si pudieras teletransportarte a cualquier restaurante del mundo ahora mismo, ¿a cuál irías?" },
+      { type: "pregunta", prompt: "¿Qué tarea del hogar cambiarías por luchar contra un ganso muy enfadado una vez al mes?" },
+      { type: "pregunta", prompt: "Si tu vida tuviera una banda sonora que sonara cada vez que entras a una habitación, ¿qué canción sería?" },
+
+      // Foto del día
       { type: "foto", prompt: "Haz una foto a lo primero que ves si miras ahora mismo hacia tu izquierda." },
+      { type: "foto", prompt: "Muestra tu taza, vaso o bebida actual." },
+      { type: "foto", prompt: "Foto del objeto más raro o curioso que tengas a menos de dos metros." },
+      { type: "foto", prompt: "Saca una foto al cielo o a las vistas desde tu ventana ahora mismo." },
+      { type: "foto", prompt: "Enseña qué zapatos o zapatillas llevas puestos hoy." },
+      { type: "foto", prompt: "Foto de tu 'rincón de paz' o el sitio más cómodo donde estás ahora." },
+      { type: "foto", prompt: "Haz una foto a algo de color verde que encuentres cerca." },
+      { type: "foto", prompt: "Muestra el estado actual de tu mesa o escritorio (¡sin recoger antes!)." },
+      { type: "foto", prompt: "Foto de un libro, revista o pantalla que tengas abierta ahora mismo." },
+      { type: "foto", prompt: "Haz una foto en primerísimo plano a la textura de algo cercano." },
+
+      // Historia en cadena
       { type: "cadena", prompt: "Ayer cuando abrimos la puerta nos encontramos algo completamente inesperado..." },
+      { type: "cadena", prompt: "El plan era hacer una escapada tranquila de fin de semana, pero en el primer peaje..." },
+      { type: "cadena", prompt: "Nunca debimos pulsar el botón rojo que había detrás de la nevera..." },
+      { type: "cadena", prompt: "Todo empezó el día en que el vecino nos pidió que le cuidáramos una planta muy extraña..." },
+      { type: "cadena", prompt: "Estábamos todos cenando tan tranquilos cuando sonó el teléfono con un número de 1998..." },
+      { type: "cadena", prompt: "El mapa del tesoro que encontramos en el trastero nos llevó hasta un sitio absurdo..." },
+      { type: "cadena", prompt: "Al despertarnos esta mañana, todos teníamos el mismo mensaje en el móvil pero nadie recordaba enviarlo..." },
+      { type: "cadena", prompt: "Solo había una regla en la casa del pueblo: no abrir el armario del pasillo después de medianoche..." },
+
+      // Verdad o mito
       {
         type: "mito",
         prompt: "Los pulpos tienen tres corazones y la sangre azul.",
@@ -772,7 +894,97 @@
         prompt: "En el espacio, los astronautas crecen unos centímetros temporalmente.",
         mitoAnswer: "real",
         mitoExplanation: "Al no haber gravedad comprimiendo los discos intervertebrales, la columna se estira ligeramente."
-      }
+      },
+      {
+        type: "mito",
+        prompt: "Los plátanos son técnicamente bayas, pero las fresas no.",
+        mitoAnswer: "real",
+        mitoExplanation: "Botánicamente, una baya nace de una sola flor con un ovario y tiene semillas dentro. Las fresas son frutos agregados."
+      },
+      {
+        type: "mito",
+        prompt: "Los seres humanos solo usamos el 10% de nuestro cerebro.",
+        mitoAnswer: "inventado",
+        mitoExplanation: "Es un mito. Las neuroimágenes muestran que casi todas las áreas del cerebro están activas incluso durante el descanso."
+      },
+      {
+        type: "mito",
+        prompt: "La miel encontrada en tumbas egipcias de hace miles de años sigue siendo comestible.",
+        mitoAnswer: "real",
+        mitoExplanation: "Su altísima concentración de azúcar, baja humedad y acidez natural impiden que proliferen las bacterias."
+      },
+      {
+        type: "mito",
+        prompt: "Los peces dorados solo tienen 3 segundos de memoria.",
+        mitoAnswer: "inventado",
+        mitoExplanation: "Pueden recordar rutinas, sonidos y aprender pequeños trucos durante meses."
+      },
+      {
+        type: "mito",
+        prompt: "En Venus un día dura más que un año.",
+        mitoAnswer: "real",
+        mitoExplanation: "Venus tarda unos 243 días terrestres en girar sobre sí mismo, pero solo 225 días terrestres en dar la vuelta al Sol."
+      },
+      {
+        type: "mito",
+        prompt: "La Gran Muralla China es la única obra humana visible a simple vista desde la Luna.",
+        mitoAnswer: "inventado",
+        mitoExplanation: "Es demasiado estrecha para verse desde la Luna; incluso desde la órbita terrestre baja cuesta distinguirla sin aumento."
+      },
+      {
+        type: "mito",
+        prompt: "Los flamencos nacen de color blanco o gris y se vuelven rosas por lo que comen.",
+        mitoAnswer: "real",
+        mitoExplanation: "Su dieta rica en algas y crustáceos con pigmentos carotenoides les da poco a poco ese color rosado."
+      },
+      {
+        type: "mito",
+        prompt: "Los toros se enfurecen específicamente por el color rojo del capote.",
+        mitoAnswer: "inventado",
+        mitoExplanation: "Los toros son dicromáticos (no distinguen bien el rojo del verde); reaccionan al movimiento rápido del capote."
+      },
+      {
+        type: "mito",
+        prompt: "Un rayo puede caer dos veces en el mismo sitio.",
+        mitoAnswer: "real",
+        mitoExplanation: "De hecho, los edificios altos como el Empire State reciben decenas de rayos cada año."
+      },
+
+      // ¿Qué prefieres? (Dilema imposible)
+      { type: "prefieres", prompt: "Si tuvieras que elegir para siempre...", optionA: "No volver a escuchar música", optionB: "No volver a ver películas ni series" },
+      { type: "prefieres", prompt: "Para el resto del año...", optionA: "Vivir siempre a 38 °C", optionB: "Vivir siempre a -2 °C" },
+      { type: "prefieres", prompt: "¿Qué superpoder raro prefieres?", optionA: "Hablar con todos los animales", optionB: "Hablar todos los idiomas humanos" },
+      { type: "prefieres", prompt: "Un mes entero sin...", optionA: "Internet en el móvil", optionB: "Ducha con agua caliente" },
+      { type: "prefieres", prompt: "Solo puedes comer una cosa de postre...", optionA: "Helado para siempre", optionB: "Chocolate para siempre" },
+      { type: "prefieres", prompt: "En un viaje largo en coche...", optionA: "Ir de copiloto con mapa de papel", optionB: "Conducir 8 horas seguidas en silencio" },
+
+      // Ranking / Top 3 del día
+      { type: "ranking", prompt: "Top 3 cosas que te llevarías a una cabaña sin wifi ni cobertura." },
+      { type: "ranking", prompt: "Top 3 peores comidas o ingredientes de la historia." },
+      { type: "ranking", prompt: "Top 3 películas o series que podrías ver mil veces sin cansarte." },
+      { type: "ranking", prompt: "Top 3 ruidos más molestos del mundo." },
+      { type: "ranking", prompt: "Top 3 planes perfectos para un domingo lluvioso." },
+      { type: "ranking", prompt: "Top 3 inventos cotidianos sin los que no podrías vivir." },
+
+      // Reto de 3 emojis
+      { type: "emojis", prompt: "Resume cómo ha ido tu día usando exactamente 3 emojis. ¡Los demás intentarán adivinarlo!" },
+      { type: "emojis", prompt: "Describe tu película favorita con solo 3 emojis." },
+      { type: "emojis", prompt: "Define tu último viaje o escapada en 3 emojis." },
+      { type: "emojis", prompt: "Cuenta qué has comido hoy usando 3 emojis." },
+      { type: "emojis", prompt: "Describe a la persona que tienes al lado (o a ti mismo/a) con 3 emojis." },
+
+      // Confesión anónima
+      { type: "confesion", prompt: "¿Cuál es tu manía más rara que casi nadie conoce?" },
+      { type: "confesion", prompt: "¿Cuál es el placer culpable (canción, serie, comida) que te da un poco de vergüenza admitir?" },
+      { type: "confesion", prompt: "¿Qué cosa absurda te da más miedo del que debería?" },
+      { type: "confesion", prompt: "Cuenta una pequeña mentira piadosa que hayas dicho últimamente." },
+      { type: "confesion", prompt: "¿Cuál ha sido tu momento más 'tierra trágame'?" },
+
+      // Apuesta o predicción del día
+      { type: "apuesta", prompt: "¿A qué hora llegará hoy el primero a casa?", unit: "hora" },
+      { type: "apuesta", prompt: "¿Cuántos grados marcará el termómetro mañana a las 12:00?", unit: "°C" },
+      { type: "apuesta", prompt: "¿Cuántos mensajes habrá hoy en el grupo familiar al final del día?", unit: "mensajes" },
+      { type: "apuesta", prompt: "¿Cuántos pasos llevará dados hoy la persona más activa del grupo?", unit: "pasos" }
     ];
 
     const SKIN_TONES = ["#fde2c8", "#f3c6a0", "#dfa276", "#c07d50", "#8d5524", "#5c3818"];
@@ -788,6 +1000,7 @@
     let calCursor = new Date();
     let draftAvatar = null;
     let adminZoomPhotoData = "";
+    let adminMistPhotoData = "";
 
     // Tema claro/oscuro
     function applyTheme(theme) {
@@ -1462,7 +1675,10 @@
           }).join("") + `</div>`;
         }
       } else if (ch.type === "zoom") {
-        const unlocked = !!myResp || !!ch.revealed || isPast;
+        const entries = Object.entries(responses);
+        const attemptsCount = entries.length;
+        const unlocked = attemptsCount >= 3 || !!ch.revealed || isPast;
+        const remaining = Math.max(0, 3 - attemptsCount);
         const zLevel = ch.zoomLevel || 4;
         const zX = ch.zoomX ?? 50;
         const zY = ch.zoomY ?? 50;
@@ -1477,7 +1693,7 @@
             : `
               <div class="zoom-viewport" oncontextmenu="return false;">
                 <canvas id="zoom-crop-canvas"></canvas>
-                <span class="zoom-badge">Zoom ${zLevel}x · Recorte protegido</span>
+                <span class="zoom-badge">Zoom ${zLevel}x · ${attemptsCount}/3 intentos</span>
               </div>`;
         } else {
           bodyHtml += `<p class="muted">No hay foto cargada para este reto todavía.</p>`;
@@ -1487,9 +1703,13 @@
           bodyHtml += `
             <form id="resp-form" style="margin-top:12px;">
               <label for="resp-text">${myResp ? "Tu intento (enviado)" : "¿Qué crees que es esta imagen?"}</label>
-              <input id="resp-text" type="text" placeholder="Escribe tu respuesta para revelar la foto..." value="${myResp ? escapeHtml(myResp.text) : ""}" required />
-              <button type="submit" class="btn">${myResp ? "Actualizar mi respuesta" : "Adivinar y revelar foto 🔍"}</button>
+              <input id="resp-text" type="text" placeholder="${unlocked ? "Escribe tu respuesta..." : `Se revelará al llegar a 3 intentos (faltan ${remaining})...`}" value="${myResp ? escapeHtml(myResp.text) : ""}" required />
+              <button type="submit" class="btn">${myResp ? "Actualizar mi intento" : (attemptsCount >= 2 ? "Enviar intento y revelar foto 🔍" : "Enviar mi intento 🔍")}</button>
             </form>`;
+        }
+
+        if (!unlocked && attemptsCount > 0) {
+          bodyHtml += `<p class="muted" style="margin-top:8px;">🔒 Aún faltan <b>${remaining}</b> intento${remaining === 1 ? "" : "s"} para revelar la foto completa.</p>`;
         }
 
         if (unlocked && ch.zoomSolution) {
@@ -1498,8 +1718,6 @@
               <strong>Solución:</strong> ${escapeHtml(ch.zoomSolution)}
             </div>`;
         }
-
-        const entries = Object.entries(responses);
         if (entries.length) {
           bodyHtml += `<div style="margin-top:16px;"><strong style="font-size:0.86rem;">Respuestas (${entries.length})</strong>`;
           bodyHtml += entries.map(([uname, r]) => {
@@ -1511,6 +1729,230 @@
                   <span>${escapeHtml(author.name)}</span>
                 </div>
                 <div>${unlocked ? escapeHtml(r.text) : "<i>Respuesta enviada (adivina primero para leerla)</i>"}</div>
+              </div>`;
+          }).join("") + `</div>`;
+        }
+      } else if (ch.type === "prefieres") {
+        const optA = ch.optionA || "Opción A";
+        const optB = ch.optionB || "Opción B";
+        const myVote = myResp ? myResp.text : "";
+        const entries = Object.entries(responses);
+        const total = entries.length;
+        const countA = entries.filter(([, r]) => r.text === "A").length;
+        const countB = entries.filter(([, r]) => r.text === "B").length;
+        const pctA = total ? Math.round((countA / total) * 100) : 0;
+        const pctB = total ? 100 - pctA : 0;
+
+        bodyHtml += `
+          <div class="mito-buttons">
+            <button type="button" class="mito-btn ${myVote === "A" ? "selected" : ""}" style="${myVote === "A" ? "border-color:#9333ea;background:rgba(147,51,234,0.12);color:#9333ea;" : ""}" ${canPlay ? `data-pref="A"` : "disabled"}>
+              <span style="font-size:0.78rem;opacity:0.75;">OPCIÓN A</span>
+              <span style="font-size:0.98rem;">${escapeHtml(optA)}</span>
+            </button>
+            <button type="button" class="mito-btn ${myVote === "B" ? "selected" : ""}" style="${myVote === "B" ? "border-color:#2563eb;background:rgba(37,99,235,0.12);color:#2563eb;" : ""}" ${canPlay ? `data-pref="B"` : "disabled"}>
+              <span style="font-size:0.78rem;opacity:0.75;">OPCIÓN B</span>
+              <span style="font-size:0.98rem;">${escapeHtml(optB)}</span>
+            </button>
+          </div>`;
+
+        if (total > 0) {
+          bodyHtml += `
+            <div style="margin-top:8px;">
+              <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700; gap:8px;">
+                <span style="color:#9333ea;">A: ${countA} (${pctA}%)</span>
+                <span style="color:#2563eb;">B: ${countB} (${pctB}%)</span>
+              </div>
+              <div class="mito-bar-wrap">
+                <div style="background:#9333ea;height:100%;width:${pctA}%;transition:width 0.4s ease;"></div>
+                <div style="background:#2563eb;height:100%;width:${pctB}%;transition:width 0.4s ease;"></div>
+              </div>
+            </div>`;
+        }
+
+        if (entries.length) {
+          bodyHtml += `<div style="margin-top:16px;"><strong style="font-size:0.86rem;">Votos (${entries.length})</strong>`;
+          bodyHtml += entries.map(([uname, r]) => {
+            const author = allUsers[uname] || { name: uname, initials: "??", color: "#94a3b8" };
+            const label = r.text === "A" ? `eligió A (${escapeHtml(optA)})` : `eligió B (${escapeHtml(optB)})`;
+            return `
+              <div class="response-item">
+                <div class="response-author">
+                  ${avatarSpanHtml(author, "avatar-sm")}
+                  <span>${escapeHtml(author.name)} <span class="muted">${label}</span></span>
+                </div>
+              </div>`;
+          }).join("") + `</div>`;
+        }
+      } else if (ch.type === "misteriosa") {
+        const userList = Object.values(allUsers);
+        const selected = myResp ? myResp.text : "";
+        const isRevealed = !!ch.revealed || isPast;
+
+        if (ch.mistPhotoData) {
+          bodyHtml += `
+            <div style="text-align:center; margin:14px 0;">
+              <img src="${ch.mistPhotoData}" alt="Foto misteriosa" style="max-width:100%; max-height:320px; border-radius:16px; border:2px solid var(--border); box-shadow:var(--shadow);" />
+            </div>`;
+        } else {
+          bodyHtml += `<p class="muted">No hay foto cargada para este reto todavía.</p>`;
+        }
+
+        bodyHtml += `<div class="vote-grid">` + userList.map(u => `
+          <button type="button" class="vote-option ${selected === u.username ? "selected" : ""}" style="${selected === u.username ? "border-color:#be123c;background:rgba(190,18,60,0.1);" : ""}" ${canPlay ? `data-vote="${escapeHtml(u.username)}"` : "disabled style="opacity:0.75;cursor:not-allowed;" "}>
+            ${avatarSpanHtml(u)}
+            <span>${escapeHtml(u.name)}</span>
+          </button>
+        `).join("") + `</div>`;
+
+        if (isRevealed && ch.mistOwner) {
+          const ownerObj = allUsers[ch.mistOwner] || { name: ch.mistOwner };
+          const hit = selected && selected === ch.mistOwner;
+          bodyHtml += `
+            <div class="verdict-box ${selected ? (hit ? "correct" : "wrong") : "correct"}">
+              <div style="font-weight:800; font-size:0.95rem;">
+                🕵️ ¡La foto es de ${escapeHtml(ownerObj.name)}! ${selected ? (hit ? "— ¡Acertaste! 🎉" : "— ¡Casi!") : ""}
+              </div>
+              ${ch.mistNote ? `<div class="muted" style="color:var(--text); opacity:0.9; margin-top:4px;">${escapeHtml(ch.mistNote)}</div>` : ""}
+            </div>`;
+        } else if (currentUser.role === "admin") {
+          bodyHtml += `<div style="margin-top:12px;"><button type="button" id="admin-reveal-mito-btn" class="btn btn-outline btn-sm">👁️ Revelar de quién es la foto</button></div>`;
+        }
+
+        const entries = Object.entries(responses);
+        if (entries.length) {
+          bodyHtml += `<div style="margin-top:16px;"><strong style="font-size:0.86rem;">Votos (${entries.length})</strong>`;
+          bodyHtml += entries.map(([uname, r]) => {
+            const author = allUsers[uname] || { name: uname, initials: "??", color: "#94a3b8" };
+            const voted = allUsers[r.text] || { name: r.text };
+            return `
+              <div class="response-item">
+                <div class="response-author">
+                  ${avatarSpanHtml(author, "avatar-sm")}
+                  <span>${escapeHtml(author.name)} votó por <b>${escapeHtml(voted.name)}</b></span>
+                </div>
+              </div>`;
+          }).join("") + `</div>`;
+        }
+      } else if (ch.type === "ranking") {
+        if (canPlay) {
+          const prevItems = (myResp && Array.isArray(myResp.items)) ? myResp.items : ["", "", ""];
+          bodyHtml += `
+            <form id="ranking-form" style="margin-top:14px;">
+              <label for="rank-1">🥇 1º puesto</label>
+              <input id="rank-1" type="text" placeholder="Tu número 1..." value="${escapeHtml(prevItems[0] || "")}" required />
+              <label for="rank-2">🥈 2º puesto</label>
+              <input id="rank-2" type="text" placeholder="Tu número 2..." value="${escapeHtml(prevItems[1] || "")}" required />
+              <label for="rank-3">🥉 3º puesto</label>
+              <input id="rank-3" type="text" placeholder="Tu número 3..." value="${escapeHtml(prevItems[2] || "")}" required />
+              <button type="submit" class="btn">${myResp ? "Actualizar mi Top 3" : "Enviar mi Top 3"}</button>
+            </form>`;
+        }
+
+        const entries = Object.entries(responses);
+        if (entries.length) {
+          bodyHtml += `<div style="margin-top:16px;"><strong style="font-size:0.86rem;">Rankings (${entries.length})</strong>`;
+          bodyHtml += entries.map(([uname, r]) => {
+            const author = allUsers[uname] || { name: uname, initials: "??", color: "#94a3b8" };
+            const items = Array.isArray(r.items) ? r.items : (r.text ? [r.text] : []);
+            const medals = ["🥇", "🥈", "🥉"];
+            return `
+              <div class="response-item">
+                <div class="response-author">
+                  ${avatarSpanHtml(author, "avatar-sm")}
+                  <span>${escapeHtml(author.name)}</span>
+                </div>
+                <div style="padding-left:34px; font-size:0.92rem;">
+                  ${items.map((it, idx) => `<div>${medals[idx] || "•"} ${escapeHtml(it)}</div>`).join("")}
+                </div>
+              </div>`;
+          }).join("") + `</div>`;
+        }
+      } else if (ch.type === "emojis") {
+        if (canPlay) {
+          bodyHtml += `
+            <form id="resp-form" style="margin-top:14px;">
+              <label for="resp-text">Escribe exactamente 3 emojis (o tu pista)</label>
+              <input id="resp-text" type="text" style="font-size:1.5rem; text-align:center; letter-spacing:0.25em;" placeholder="🍕🎮😴" value="${myResp ? escapeHtml(myResp.text) : ""}" required />
+              <button type="submit" class="btn">${myResp ? "Actualizar mis emojis" : "Enviar mis 3 emojis"}</button>
+            </form>`;
+        }
+
+        const entries = Object.entries(responses);
+        if (entries.length) {
+          bodyHtml += `<div style="margin-top:16px;"><strong style="font-size:0.86rem;">Participaciones (${entries.length})</strong>`;
+          bodyHtml += entries.map(([uname, r]) => {
+            const author = allUsers[uname] || { name: uname, initials: "??", color: "#94a3b8" };
+            return `
+              <div class="response-item">
+                <div class="response-author">
+                  ${avatarSpanHtml(author, "avatar-sm")}
+                  <span>${escapeHtml(author.name)}</span>
+                </div>
+                <div style="font-size:1.7rem; padding-left:34px; letter-spacing:0.15em;">${escapeHtml(r.text)}</div>
+              </div>`;
+          }).join("") + `</div>`;
+        }
+      } else if (ch.type === "confesion") {
+        const isRevealed = !!ch.revealed || isPast;
+        if (canPlay) {
+          bodyHtml += `
+            <form id="resp-form" style="margin-top:14px;">
+              <label for="resp-text">Tu confesión (se mostrará anónima hasta que el admin la destape)</label>
+              <textarea id="resp-text" placeholder="Escribe sin miedo..." required>${myResp ? escapeHtml(myResp.text) : ""}</textarea>
+              <button type="submit" class="btn">${myResp ? "Actualizar mi confesión" : "Enviar en secreto 🤫"}</button>
+            </form>`;
+        }
+
+        if (!isRevealed && currentUser.role === "admin") {
+          bodyHtml += `<div style="margin-top:12px;"><button type="button" id="admin-reveal-mito-btn" class="btn btn-outline btn-sm">👁️ Destapar autores de las confesiones</button></div>`;
+        }
+
+        const entries = Object.entries(responses);
+        if (entries.length) {
+          bodyHtml += `<div style="margin-top:16px;"><strong style="font-size:0.86rem;">Confesiones (${entries.length})</strong>`;
+          bodyHtml += entries.map(([uname, r], i) => {
+            const author = allUsers[uname] || { name: uname, initials: "??", color: "#94a3b8" };
+            const isMine = uname === currentUser.username;
+            return `
+              <div class="response-item">
+                <div class="response-author">
+                  ${isRevealed
+                    ? `${avatarSpanHtml(author, "avatar-sm")}<span>${escapeHtml(author.name)}</span>`
+                    : `<span class="avatar avatar-sm" style="background:#475569;">?</span><span>Anónimo #${i + 1}${isMine ? " (tú)" : ""}</span>`}
+                </div>
+                <div style="padding-left:34px;">${escapeHtml(r.text)}</div>
+              </div>`;
+          }).join("") + `</div>`;
+        }
+      } else if (ch.type === "apuesta") {
+        const unitLbl = ch.apuestaUnit ? ` (${escapeHtml(ch.apuestaUnit)})` : "";
+        if (canPlay) {
+          bodyHtml += `
+            <form id="resp-form" style="margin-top:14px;">
+              <label for="resp-text">Tu apuesta o predicción${unitLbl}</label>
+              <input id="resp-text" type="text" placeholder="Escribe tu predicción..." value="${myResp ? escapeHtml(myResp.text) : ""}" required />
+              <button type="submit" class="btn">${myResp ? "Actualizar mi apuesta" : "Hacer mi apuesta 🏆"}</button>
+            </form>`;
+        }
+
+        if (ch.apuestaAnswer) {
+          bodyHtml += `
+            <div class="verdict-box correct" style="margin-top:12px;">
+              <strong>Resultado real:</strong> ${escapeHtml(ch.apuestaAnswer)}
+            </div>`;
+        }
+
+        const entries = Object.entries(responses);
+        if (entries.length) {
+          bodyHtml += `<div style="margin-top:16px;"><strong style="font-size:0.86rem;">Apuestas (${entries.length})</strong>`;
+          bodyHtml += entries.map(([uname, r]) => {
+            const author = allUsers[uname] || { name: uname, initials: "??", color: "#94a3b8" };
+            return `
+              <div class="response-item">
+                <div class="response-author">
+                  ${avatarSpanHtml(author, "avatar-sm")}
+                  <span>${escapeHtml(author.name)} apostó: <b>${escapeHtml(r.text)}</b></span>
+                </div>
               </div>`;
           }).join("") + `</div>`;
         }
@@ -1530,7 +1972,7 @@
           ${bodyHtml}
         </div>`;
 
-      if (ch && ch.type === "zoom" && ch.zoomPhotoData && !((!!myResp) || !!ch.revealed || isPast)) {
+      if (ch && ch.type === "zoom" && ch.zoomPhotoData && !((Object.keys(responses).length >= 3) || !!ch.revealed || isPast)) {
         drawCroppedZoomCanvas(
           document.getElementById("zoom-crop-canvas"),
           ch.zoomPhotoData,
@@ -1551,6 +1993,26 @@
           await saveResponse({ text: btn.dataset.mito, ts: Date.now() });
         });
       });
+
+      container.querySelectorAll("[data-pref]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          await saveResponse({ text: btn.dataset.pref, ts: Date.now() });
+        });
+      });
+
+      const rankingForm = document.getElementById("ranking-form");
+      if (rankingForm) {
+        rankingForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const items = [
+            document.getElementById("rank-1").value.trim(),
+            document.getElementById("rank-2").value.trim(),
+            document.getElementById("rank-3").value.trim()
+          ];
+          if (items.some(i => !i)) return;
+          await saveResponse({ items, text: items.join(" / "), ts: myResp?.ts || Date.now() });
+        });
+      }
 
       const revealBtn = document.getElementById("admin-reveal-mito-btn");
       if (revealBtn) {
@@ -1797,6 +2259,9 @@
       const t = document.getElementById("ch-type").value;
       document.getElementById("admin-mito-fields").classList.toggle("hidden", t !== "mito");
       document.getElementById("admin-zoom-fields").classList.toggle("hidden", t !== "zoom");
+      document.getElementById("admin-prefieres-fields").classList.toggle("hidden", t !== "prefieres");
+      document.getElementById("admin-misteriosa-fields").classList.toggle("hidden", t !== "misteriosa");
+      document.getElementById("admin-apuesta-fields").classList.toggle("hidden", t !== "apuesta");
     }
     document.getElementById("ch-type").addEventListener("change", syncAdminTypeFields);
 
@@ -1838,6 +2303,17 @@
       updateAdminZoomPreview();
     });
 
+    document.getElementById("ch-mist-file").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      showToast("Cargando vista previa...");
+      adminMistPhotoData = await compressImageToBase64(file);
+      const wrap = document.getElementById("admin-mist-preview-wrap");
+      const img = document.getElementById("admin-mist-preview-img");
+      img.src = adminMistPhotoData;
+      wrap.classList.remove("hidden");
+    });
+
     document.getElementById("random-idea-btn").addEventListener("click", () => {
       const idea = IDEAS[Math.floor(Math.random() * IDEAS.length)];
       document.getElementById("ch-type").value = idea.type;
@@ -1846,6 +2322,11 @@
       if (idea.type === "mito") {
         document.getElementById("ch-mito-answer").value = idea.mitoAnswer || "real";
         document.getElementById("ch-mito-explanation").value = idea.mitoExplanation || "";
+      } else if (idea.type === "prefieres") {
+        document.getElementById("ch-pref-a").value = idea.optionA || "";
+        document.getElementById("ch-pref-b").value = idea.optionB || "";
+      } else if (idea.type === "apuesta") {
+        document.getElementById("ch-apuesta-unit").value = idea.unit || "";
       }
     });
 
@@ -1881,6 +2362,28 @@
           data.zoomX = parseInt(document.getElementById("ch-zoom-x").value, 10);
           data.zoomY = parseInt(document.getElementById("ch-zoom-y").value, 10);
           data.zoomSolution = document.getElementById("ch-zoom-solution").value.trim();
+        } else if (type === "prefieres") {
+          data.optionA = document.getElementById("ch-pref-a").value.trim();
+          data.optionB = document.getElementById("ch-pref-b").value.trim();
+          if (!data.optionA || !data.optionB) {
+            showToast("Rellena ambas opciones (A y B)");
+            return;
+          }
+        } else if (type === "misteriosa") {
+          const photo = adminMistPhotoData || existing.mistPhotoData || "";
+          if (!photo) {
+            showToast("Sube una foto para la Foto misteriosa");
+            return;
+          }
+          data.mistPhotoData = photo;
+          data.mistOwner = document.getElementById("ch-mist-owner").value;
+          data.mistNote = document.getElementById("ch-mist-note").value.trim();
+          data.revealed = existing.revealed || false;
+        } else if (type === "confesion") {
+          data.revealed = existing.revealed || false;
+        } else if (type === "apuesta") {
+          data.apuestaUnit = document.getElementById("ch-apuesta-unit").value.trim();
+          data.apuestaAnswer = document.getElementById("ch-apuesta-answer").value.trim();
         }
 
         await setDoc(doc(db, COL_CHALLENGES, dateStr), data);
@@ -1986,6 +2489,15 @@
         `<option value="${escapeHtml(u.username)}">${escapeHtml(u.name)} (@${escapeHtml(u.username)})</option>`
       ).join("");
       if (prevSelected && allUsers[prevSelected]) pwSelect.value = prevSelected;
+
+      const mistSelect = document.getElementById("ch-mist-owner");
+      if (mistSelect) {
+        const prevMist = mistSelect.value;
+        mistSelect.innerHTML = users.map(u =>
+          `<option value="${escapeHtml(u.username)}">${escapeHtml(u.name)} (@${escapeHtml(u.username)})</option>`
+        ).join("");
+        if (prevMist && allUsers[prevMist]) mistSelect.value = prevMist;
+      }
 
       list.querySelectorAll("[data-edit-user]").forEach(btn => {
         btn.addEventListener("click", () => {
