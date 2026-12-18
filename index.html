@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pulso Diario — Súper Familia Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+
+      /* Colores por tipo de actividad */
+      --c-quien: #ec4899;     /* Rosa */
+      --c-pregunta: #8b5cf6;  /* Violeta */
+      --c-foto: #0ea5e9;      /* Azul cielo */
+      --c-cadena: #10b981;    /* Esmeralda */
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 16px; }
+
+    /* Login */
+    .login-wrap {
+      min-height: 90vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+    }
+    .login-card { width: 100%; max-width: 390px; padding: 28px; text-align: center; }
+    .logo-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 52px; height: 52px; border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary), #ec4899);
+      color: white; font-size: 26px; margin-bottom: 12px;
+    }
+
+    /* Header & Nav */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; }
+    .user-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--card); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+    }
+    .avatar {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 26px; height: 26px; border-radius: 50%;
+      color: white; font-weight: 700; font-size: 0.72rem; flex-shrink: 0;
+    }
+    .tabs {
+      display: flex; gap: 6px; background: #e2e8f0; padding: 4px;
+      border-radius: 12px; margin-bottom: 18px;
+    }
+    .tab-btn {
+      flex: 1; border: none; background: transparent; padding: 9px 10px;
+      border-radius: 9px; font-weight: 600; font-size: 0.88rem;
+      color: #475569; cursor: pointer; transition: 0.15s;
+    }
+    .tab-btn.active { background: var(--card); color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+
+    /* Inputs & Buttons */
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 4px; text-align: left; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-family: inherit; font-size: 0.94rem;
+      margin-bottom: 12px; background: #fff; color: var(--text);
+    }
+    textarea { resize: vertical; min-height: 76px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: var(--primary); color: #fff; border: none;
+      padding: 10px 16px; border-radius: 10px; font-weight: 600;
+      font-size: 0.92rem; cursor: pointer; transition: 0.15s; width: 100%;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; width: auto; }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-danger { background: #ef4444; }
+    .btn-danger:hover { background: #dc2626; }
+
+    /* Badges por tipo */
+    .type-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 11px; border-radius: 999px; color: white;
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    .bg-quien { background: var(--c-quien); }
+    .bg-pregunta { background: var(--c-pregunta); }
+    .bg-foto { background: var(--c-foto); }
+    .bg-cadena { background: var(--c-cadena); }
+
+    /* Reto Diario */
+    .challenge-title { font-size: 1.25rem; font-weight: 800; margin: 12px 0 6px; line-height: 1.3; }
+    .vote-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 12px 0; }
+    .vote-option {
+      display: flex; align-items: center; gap: 8px;
+      border: 2px solid var(--border); background: #fff;
+      padding: 10px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+    }
+    .vote-option.selected { border-color: var(--c-quien); background: #fdf2f8; }
+
+    /* Efecto desbloqueo Foto */
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
+    .photo-card { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #fff; position: relative; }
+    .photo-card img { width: 100%; height: 210px; object-fit: cover; display: block; transition: filter 0.3s; }
+    .blurred img { filter: blur(18px) brightness(0.92); transform: scale(1.06); }
+    .blur-overlay {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+      background: rgba(15, 23, 42, 0.25); color: white; padding: 14px;
+      font-weight: 700; font-size: 0.9rem; backdrop-filter: blur(2px);
+    }
+    .photo-meta { padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; font-size: 0.82rem; font-weight: 600; }
+
+    /* Cadena y checklist */
+    .checklist { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+    .check-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      border: 1px solid var(--border); background: #f1f5f9; color: #64748b;
+    }
+    .check-pill.done { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+    .story-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin: 12px 0; font-size: 0.96rem; line-height: 1.65;
+    }
+    .story-segment {
+      display: inline; padding: 2px 4px; border-radius: 6px; margin-right: 4px;
+    }
+
+    /* Respuestas */
+    .response-item {
+      border-top: 1px solid var(--border); padding: 12px 0;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .response-item:first-child { border-top: none; }
+    .response-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .response-author { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9rem; }
+
+    /* Calendario */
+    .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-weekdays div { text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--muted); padding-bottom: 4px; }
+    .cal-day {
+      min-height: 70px; border: 1px solid var(--border); border-radius: 10px;
+      padding: 5px; background: #fff; cursor: pointer; display: flex; flex-direction: column;
+      justify-content: space-between; transition: 0.15s;
+    }
+    .cal-day:hover { border-color: var(--primary); }
+    .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-day.today { border: 2px solid var(--primary); }
+    .cal-num { font-size: 0.75rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    .cal-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .cal-initials { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 4px; }
+    .mini-init {
+      font-size: 0.62rem; font-weight: 800; color: #fff;
+      padding: 1px 4px; border-radius: 4px; line-height: 1.2;
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+
+    /* Admin table */
+    .user-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0; border-top: 1px solid var(--border); gap: 8px; flex-wrap: wrap;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .error-msg { color: #dc2626; font-size: 0.85rem; font-weight: 600; margin-bottom: 10px; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: white; padding: 10px 18px; border-radius: 999px;
+      font-size: 0.86rem; font-weight: 600; z-index: 999; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- VISTA LOGIN -->
+  <div id="login-view" class="container login-wrap">
+    <div class="card login-card">
+      <div class="logo-badge">✨</div>
+      <h1 style="font-size: 1.5rem; margin-bottom: 4px;">Pulso Diario</h1>
+      <p class="muted" style="margin-bottom: 20px;">Un pequeño reto cada día para seguir cerca</p>
+      <div id="login-error" class="error-msg hidden"></div>
+      <form id="login-form">
+        <label for="login-user">Usuario</label>
+        <input id="login-user" type="text" placeholder="Ej: admin" required autocomplete="username" />
+        <label for="login-pass">Contraseña</label>
+        <input id="login-pass" type="password" placeholder="••••••••" required autocomplete="current-password" />
+        <button type="submit" class="btn">Entrar</button>
+      </form>
+      <p id="setup-hint" class="muted" style="margin-top: 14px; font-size: 0.78rem;">
+        Primer acceso admin: <b>admin</b> / <b>admin123</b>
+      </p>
+    </div>
+  </div>
+
+  <!-- VISTA APP PRINCIPAL -->
+  <div id="app-view" class="container hidden">
+    <header>
+      <div class="brand">
+        <span style="font-size: 1.3rem;">✨</span> Pulso Diario
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div class="user-pill">
+          <span id="header-avatar" class="avatar"></span>
+          <span id="header-name"></span>
+        </div>
+        <button id="logout-btn" class="btn btn-outline btn-sm">Salir</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="hoy">Hoy</button>
+      <button class="tab-btn" data-tab="calendario">Calendario</button>
+      <button id="tab-admin-btn" class="tab-btn hidden" data-tab="admin">Admin</button>
+    </div>
+
+    <!-- PESTAÑA HOY -->
+    <section id="tab-hoy">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+        <span id="active-date-label" style="font-weight:700; font-size:0.95rem;"></span>
+        <button id="back-today-btn" class="btn btn-outline btn-sm hidden">Volver a hoy</button>
+      </div>
+      <div id="challenge-container"></div>
+    </section>
+
+    <!-- PESTAÑA CALENDARIO -->
+    <section id="tab-calendario" class="hidden">
+      <div class="card">
+        <div class="cal-header">
+          <button id="prev-month" class="btn btn-outline btn-sm">◀</button>
+          <strong id="cal-month-title" style="font-size:1.05rem;"></strong>
+          <button id="next-month" class="btn btn-outline btn-sm">▶</button>
+        </div>
+        <div class="cal-weekdays">
+          <div>L</div><div>M</div><div>X</div><div>J</div><div>V</div><div>S</div><div>D</div>
+        </div>
+        <div id="cal-grid" class="cal-grid"></div>
+        <div class="legend">
+          <span><i class="cal-dot bg-quien"></i> ¿Quién de nosotros?</span>
+          <span><i class="cal-dot bg-pregunta"></i> Pregunta</span>
+          <span><i class="cal-dot bg-foto"></i> Foto del día</span>
+          <span><i class="cal-dot bg-cadena"></i> Cadena</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA ADMIN -->
+    <section id="tab-admin" class="hidden">
+      <!-- Programar Reto -->
+      <div class="card">
+        <h3 style="margin-bottom: 10px;">📅 Programar reto diario</h3>
+        <form id="admin-challenge-form">
+          <div class="row-2">
+            <div>
+              <label for="ch-date">Fecha</label>
+              <input id="ch-date" type="date" required />
+            </div>
+            <div>
+              <label for="ch-type">Tipo de actividad</label>
+              <select id="ch-type">
+                <option value="quien">¿Quién de nosotros...?</option>
+                <option value="pregunta">Pregunta loca / tonta</option>
+                <option value="foto">Reto visual (Foto del día)</option>
+                <option value="cadena">Historia en cadena</option>
+              </select>
+            </div>
+          </div>
+          <label for="ch-prompt">Enunciado del reto (o frase inicial si es cadena)</label>
+          <textarea id="ch-prompt" placeholder="Ej: ¿Qué superpoder completamente inútil elegirías?" required></textarea>
+          <button type="submit" class="btn">Guardar reto para esta fecha</button>
+        </form>
+        <div style="margin-top: 10px;">
+          <button id="random-idea-btn" class="btn btn-outline btn-sm" type="button">🎲 Rellenar con una idea rápida</button>
+        </div>
+      </div>
+
+      <!-- Gestión de Usuarios -->
+      <div class="card">
+        <h3 style="margin-bottom: 10px;">👥 Gestionar usuarios</h3>
+        <form id="admin-user-form">
+          <div class="row-2">
+            <div>
+              <label for="u-name">Nombre visible</label>
+              <input id="u-name" type="text" placeholder="Ej: Ana" required />
+            </div>
+            <div>
+              <label for="u-initials">Iniciales (2 letras)</label>
+              <input id="u-initials" type="text" maxlength="2" placeholder="AN" required />
+            </div>
+          </div>
+          <div class="row-2">
+            <div>
+              <label for="u-username">Usuario de acceso</label>
+              <input id="u-username" type="text" placeholder="ana" required />
+            </div>
+            <div>
+              <label for="u-password">Contraseña</label>
+              <input id="u-password" type="text" placeholder="clave123" required />
+            </div>
+          </div>
+          <div class="row-2">
+            <div>
+              <label for="u-color">Color</label>
+              <input id="u-color" type="color" value="#0ea5e9" style="height:40px; padding:4px;" />
+            </div>
+            <div>
+              <label for="u-role">Rol</label>
+              <select id="u-role">
+                <option value="member">Miembro</option>
+                <option value="admin">Administrador</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn">Crear / Actualizar usuario</button>
+        </form>
+        <div id="admin-users-list" style="margin-top: 14px;"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Firebase SDK (Modular v10) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import {
+      getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc, collection
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBYsEos0eRgoK7KXS1qzDqLuJx5MqjurCA",
+      authDomain: "superfamiliagame.firebaseapp.com",
+      databaseURL: "https://superfamiliagame-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "superfamiliagame",
+      storageBucket: "superfamiliagame.firebasestorage.app",
+      messagingSenderId: "61722347587",
+      appId: "1:61722347587:web:a8ce12ffc4943022b2acf6"
+    };
+
+    const COL_USERS = "pulso_users";
+    const COL_CHALLENGES = "pulso_challenges";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const TYPE_META = {
+      quien:    { label: "¿Quién de nosotros?", cls: "bg-quien",    color: "#ec4899" },
+      pregunta: { label: "Pregunta",            cls: "bg-pregunta", color: "#8b5cf6" },
+      foto:     { label: "Foto del día",        cls: "bg-foto",     color: "#0ea5e9" },
+      cadena:   { label: "Cadena",              cls: "bg-cadena",   color: "#10b981" }
+    };
+
+    const IDEAS = [
+      { type: "quien", prompt: "¿Quién de nosotros sobreviviría menos tiempo en una isla desierta?" },
+      { type: "quien", prompt: "¿Quién de nosotros es más probable que se pierda con el GPS puesto?" },
+      { type: "pregunta", prompt: "¿Qué superpoder completamente inútil elegirías?" },
+      { type: "pregunta", prompt: "Si tuvieras que comer solo un plato el resto del año, ¿cuál sería?" },
+      { type: "foto", prompt: "Haz una foto a lo primero que ves si miras ahora mismo hacia tu izquierda." },
+      { type: "foto", prompt: "Foto de tu taza, vaso o botella actual." },
+      { type: "cadena", prompt: "Ayer cuando abrimos la puerta nos encontramos algo completamente inesperado..." },
+      { type: "cadena", prompt: "El viaje empezó bien, hasta que alguien sacó de la mochila..." }
+    ];
+
+    let currentUser = null;
+    let allUsers = {};
+    let allChallenges = {};
+    let activeDate = getTodayStr();
+    let calCursor = new Date();
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    async function hashPassword(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function compressImageToBase64(file, maxWidth = 700, quality = 0.65) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function escapeHtml(text) {
+      const d = document.createElement("div");
+      d.textContent = text || "";
+      return d.innerHTML;
+    }
+
+    async function ensureDefaultAdmin() {
+      const snap = await getDocs(collection(db, COL_USERS));
+      if (snap.empty) {
+        const passHash = await hashPassword("admin123");
+        await setDoc(doc(db, COL_USERS, "admin"), {
+          username: "admin",
+          name: "Admin",
+          initials: "AD",
+          color: "#4f46e5",
+          role: "admin",
+          passHash
+        });
+      }
+    }
+
+    async function loadData() {
+      const [uSnap, cSnap] = await Promise.all([
+        getDocs(collection(db, COL_USERS)),
+        getDocs(collection(db, COL_CHALLENGES))
+      ]);
+      allUsers = {};
+      uSnap.forEach(docSnap => { allUsers[docSnap.id] = docSnap.data(); });
+      allChallenges = {};
+      cSnap.forEach(docSnap => { allChallenges[docSnap.id] = docSnap.data(); });
+    }
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("login-error");
+      errEl.classList.add("hidden");
+      const username = document.getElementById("login-user").value.trim().toLowerCase();
+      const pass = document.getElementById("login-pass").value;
+
+      try {
+        await ensureDefaultAdmin();
+        const uSnap = await getDoc(doc(db, COL_USERS, username));
+        if (!uSnap.exists()) {
+          errEl.textContent = "Usuario no encontrado.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        const user = uSnap.data();
+        const passHash = await hashPassword(pass);
+        if (user.passHash !== passHash) {
+          errEl.textContent = "Contraseña incorrecta.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        currentUser = user;
+        localStorage.setItem("pulso_session", username);
+        await enterApp();
+      } catch (err) {
+        console.error(err);
+        errEl.textContent = "Error al conectar con Firestore. Comprueba que Firestore esté creado y las reglas publicadas.";
+        errEl.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      localStorage.removeItem("pulso_session");
+      currentUser = null;
+      document.getElementById("app-view").classList.add("hidden");
+      document.getElementById("login-view").classList.remove("hidden");
+    });
+
+    async function enterApp() {
+      await loadData();
+      document.getElementById("login-view").classList.add("hidden");
+      document.getElementById("app-view").classList.remove("hidden");
+
+      const av = document.getElementById("header-avatar");
+      av.textContent = currentUser.initials;
+      av.style.background = currentUser.color;
+      document.getElementById("header-name").textContent = currentUser.name;
+
+      const adminBtn = document.getElementById("tab-admin-btn");
+      if (currentUser.role === "admin") adminBtn.classList.remove("hidden");
+      else adminBtn.classList.add("hidden");
+
+      document.getElementById("ch-date").value = getTodayStr();
+      renderChallenge();
+      renderCalendar();
+      renderAdminUsers();
+    }
+
+    (async () => {
+      const saved = localStorage.getItem("pulso_session");
+      if (saved) {
+        try {
+          const uSnap = await getDoc(doc(db, COL_USERS, saved));
+          if (uSnap.exists()) {
+            currentUser = uSnap.data();
+            await enterApp();
+          }
+        } catch (_) {}
+      }
+    })();
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        ["hoy", "calendario", "admin"].forEach(id => {
+          document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
+        });
+        if (tab === "calendario") renderCalendar();
+        if (tab === "hoy") renderChallenge();
+      });
+    });
+
+    document.getElementById("back-today-btn").addEventListener("click", () => {
+      activeDate = getTodayStr();
+      renderChallenge();
+    });
+
+    function renderChallenge() {
+      const isToday = activeDate === getTodayStr();
+      document.getElementById("active-date-label").textContent = isToday
+        ? `Hoy · ${activeDate}`
+        : `Fecha · ${activeDate}`;
+      document.getElementById("back-today-btn").classList.toggle("hidden", isToday);
+
+      const container = document.getElementById("challenge-container");
+      const ch = allChallenges[activeDate];
+
+      if (!ch) {
+        container.innerHTML = `
+          <div class="card" style="text-align:center; padding:36px 20px;">
+            <div style="font-size:2rem; margin-bottom:8px;">🌤️</div>
+            <h3>No hay reto programado para este día</h3>
+            <p class="muted" style="margin-top:6px;">
+              ${currentUser.role === "admin" ? "Ve a la pestaña <b>Admin</b> para crear uno." : "Descanso por hoy. ¡Vuelve mañana!"}
+            </p>
+          </div>`;
+        return;
+      }
+
+      const meta = TYPE_META[ch.type] || TYPE_META.pregunta;
+      const responses = ch.responses || {};
+      const myResp = responses[currentUser.username];
+      let bodyHtml = "";
+
+      if (ch.type === "quien") {
+        const userList = Object.values(allUsers);
+        const selected = myResp ? myResp.text : "";
+        bodyHtml += `<div class="vote-grid">` + userList.map(u => `
+          <button type="button" class="vote-option ${selected === u.username ? "selected" : ""}" data-vote="${u.username}">
+            <span class="avatar" style="background:${u.color}">${escapeHtml(u.initials)}</span>
+            <span>${escapeHtml(u.name)}</span>
+          </button>
+        `).join("") + `</div>`;
+
+        const entries = Object.entries(responses);
+        if (entries.length) {
+          bodyHtml += `<div style="margin-top:16px;"><strong style="font-size:0.88rem;">Votos (${entries.length})</strong>`;
+          bodyHtml += entries.map(([uname, r]) => {
+            const author = allUsers[uname] || { name: uname, initials: "??", color: "#94a3b8" };
+            const voted = allUsers[r.text] || { name: r.text };
+            return `
+              <div class="response-item">
+                <div class="response-author">
+                  <span class="avatar" style="background:${author.color}">${escapeHtml(author.initials)}</span>
+                  <span>${escapeHtml(author.name)} votó por <b>${escapeHtml(voted.name)}</b></span>
+                </div>
+              </div>`;
+          }).join("") + `</div>`;
+        }
+      } else if (ch.type === "pregunta") {
+        bodyHtml += `
+          <form id="resp-form" style="margin-top:12px;">
+            <textarea id="resp-text" placeholder="Escribe tu respuesta..." required>${myResp ? escapeHtml(myResp.text) : ""}</textarea>
+            <button type="submit" class="btn">${myResp ? "Actualizar mi respuesta" : "Enviar respuesta"}</button>
+          </form>`;
+
+        const entries = Object.entries(responses);
+        if (entries.length) {
+          bodyHtml += `<div style="margin-top:16px;"><strong style="font-size:0.88rem;">Respuestas (${entries.length})</strong>`;
+          bodyHtml += entries.map(([uname, r]) => {
+            const author = allUsers[uname] || { name: uname, initials: "??", color: "#94a3b8" };
+            return `
+              <div class="response-item">
+                <div class="response-author">
+                  <span class="avatar" style="background:${author.color}">${escapeHtml(author.initials)}</span>
+                  <span>${escapeHtml(author.name)}</span>
+                </div>
+                <div>${escapeHtml(r.text)}</div>
+              </div>`;
+          }).join("") + `</div>`;
+        }
+      } else if (ch.type === "foto") {
+        const unlocked = !!myResp;
+        bodyHtml += `
+          <form id="photo-form" style="margin-top:12px;">
+            <label for="photo-input">${unlocked ? "Cambiar mi foto" : "Sube tu foto para desbloquear las de los demás"}</label>
+            <input id="photo-input" type="file" accept="image/*" required />
+            <input id="photo-caption" type="text" placeholder="Un pie de foto corto (opcional)" value="${myResp && myResp.caption ? escapeHtml(myResp.caption) : ""}" />
+            <button type="submit" class="btn">${unlocked ? "Actualizar foto" : "Subir y desbloquear 🔓"}</button>
+          </form>`;
+
+        const entries = Object.entries(responses);
+        if (entries.length) {
+          bodyHtml += `<div class="photo-grid">` + entries.map(([uname, r]) => {
+            const author = allUsers[uname] || { name: uname, initials: "??", color: "#94a3b8" };
+            const isBlurred = !unlocked && uname !== currentUser.username;
+            return `
+              <div class="photo-card ${isBlurred ? "blurred" : ""}">
+                <img src="${r.photoData}" alt="Foto de ${escapeHtml(author.name)}" />
+                ${isBlurred ? `<div class="blur-overlay">🔒<br>Sube la tuya para ver la de ${escapeHtml(author.name)}</div>` : ""}
+                <div class="photo-meta">
+                  <span style="display:flex; align-items:center; gap:6px;">
+                    <span class="avatar" style="background:${author.color}; width:22px; height:22px; font-size:0.65rem;">${escapeHtml(author.initials)}</span>
+                    ${escapeHtml(author.name)}
+                  </span>
+                  <span class="muted" style="font-size:0.76rem;">${!isBlurred && r.caption ? escapeHtml(r.caption) : ""}</span>
+                </div>
+              </div>`;
+          }).join("") + `</div>`;
+        }
+      } else if (ch.type === "cadena") {
+        const userList = Object.values(allUsers);
+        bodyHtml += `<div class="checklist">` + userList.map(u => {
+          const done = !!responses[u.username];
+          return `<span class="check-pill ${done ? "done" : ""}">${done ? "✓" : "○"} ${escapeHtml(u.initials)} ${escapeHtml(u.name)}</span>`;
+        }).join("") + `</div>`;
+
+        const ordered = Object.entries(responses)
+          .sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
+
+        bodyHtml += `<div class="story-box"><b>Inicio:</b> ${escapeHtml(ch.prompt)} `;
+        ordered.forEach(([uname, r]) => {
+          const author = allUsers[uname] || { color: "#94a3b8", name: uname };
+          bodyHtml += `<span class="story-segment" style="background:${author.color}18; border-bottom:2px solid ${author.color};" title="${escapeHtml(author.name)}">${escapeHtml(r.text)}</span>`;
+        });
+        bodyHtml += `</div>`;
+
+        bodyHtml += `
+          <form id="resp-form">
+            <label for="resp-text">${myResp ? "Editar tu trozo de la historia" : "Continúa la historia (1 o 2 frases)"}</label>
+            <textarea id="resp-text" placeholder="...y entonces decidió..." required>${myResp ? escapeHtml(myResp.text) : ""}</textarea>
+            <button type="submit" class="btn">${myResp ? "Actualizar mi aporte" : "Añadir a la cadena"}</button>
+          </form>`;
+      }
+
+      container.innerHTML = `
+        <div class="card">
+          <span class="type-badge ${meta.cls}">${meta.label}</span>
+          <h2 class="challenge-title">${escapeHtml(ch.prompt)}</h2>
+          ${bodyHtml}
+        </div>`;
+
+      container.querySelectorAll("[data-vote]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          await saveResponse({ text: btn.dataset.vote, ts: Date.now() });
+        });
+      });
+
+      const respForm = document.getElementById("resp-form");
+      if (respForm) {
+        respForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const text = document.getElementById("resp-text").value.trim();
+          if (!text) return;
+          await saveResponse({ text, ts: myResp?.ts || Date.now() });
+        });
+      }
+
+      const photoForm = document.getElementById("photo-form");
+      if (photoForm) {
+        photoForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const file = document.getElementById("photo-input").files[0];
+          if (!file) return;
+          const caption = document.getElementById("photo-caption").value.trim();
+          showToast("Comprimiendo y subiendo foto...");
+          const photoData = await compressImageToBase64(file);
+          await saveResponse({ photoData, caption, ts: Date.now() });
+        });
+      }
+    }
+
+    async function saveResponse(payload) {
+      const ch = allChallenges[activeDate];
+      if (!ch) return;
+      if (!ch.responses) ch.responses = {};
+      ch.responses[currentUser.username] = payload;
+      await setDoc(doc(db, COL_CHALLENGES, activeDate), ch);
+      showToast("¡Guardado!");
+      renderChallenge();
+      renderCalendar();
+    }
+
+    const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+
+    document.getElementById("prev-month").addEventListener("click", () => {
+      calCursor.setMonth(calCursor.getMonth() - 1);
+      renderCalendar();
+    });
+    document.getElementById("next-month").addEventListener("click", () => {
+      calCursor.setMonth(calCursor.getMonth() + 1);
+      renderCalendar();
+    });
+
+    function renderCalendar() {
+      const year = calCursor.getFullYear();
+      const month = calCursor.getMonth();
+      document.getElementById("cal-month-title").textContent = `${MONTHS[month]} ${year}`;
+
+      const firstDay = new Date(year, month, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayStr = getTodayStr();
+
+      let html = "";
+      for (let i = 0; i < startOffset; i++) html += `<div class="cal-day empty"></div>`;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const ch = allChallenges[dateStr];
+        const meta = ch ? TYPE_META[ch.type] : null;
+        const respUsers = ch && ch.responses ? Object.keys(ch.responses) : [];
+
+        const initialsHtml = respUsers.map(uname => {
+          const u = allUsers[uname];
+          if (!u) return "";
+          return `<span class="mini-init" style="background:${u.color}">${escapeHtml(u.initials)}</span>`;
+        }).join("");
+
+        html += `
+          <div class="cal-day ${dateStr === todayStr ? "today" : ""}" data-date="${dateStr}"
+               style="${meta ? `background:${meta.color}12; border-color:${meta.color}55;` : ""}">
+            <div class="cal-num">
+              <span>${d}</span>
+              ${meta ? `<span class="cal-dot" style="background:${meta.color}"></span>` : ""}
+            </div>
+            <div class="cal-initials">${initialsHtml}</div>
+          </div>`;
+      }
+
+      const grid = document.getElementById("cal-grid");
+      grid.innerHTML = html;
+      grid.querySelectorAll("[data-date]").forEach(el => {
+        el.addEventListener("click", () => {
+          activeDate = el.dataset.date;
+          document.querySelector('[data-tab="hoy"]').click();
+        });
+      });
+    }
+
+    document.getElementById("random-idea-btn").addEventListener("click", () => {
+      const idea = IDEAS[Math.floor(Math.random() * IDEAS.length)];
+      document.getElementById("ch-type").value = idea.type;
+      document.getElementById("ch-prompt").value = idea.prompt;
+    });
+
+    document.getElementById("admin-challenge-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const dateStr = document.getElementById("ch-date").value;
+      const type = document.getElementById("ch-type").value;
+      const prompt = document.getElementById("ch-prompt").value.trim();
+      const existing = allChallenges[dateStr] || { responses: {} };
+      const data = { type, prompt, responses: existing.responses || {} };
+      await setDoc(doc(db, COL_CHALLENGES, dateStr), data);
+      allChallenges[dateStr] = data;
+      showToast(`Reto guardado para ${dateStr}`);
+      renderCalendar();
+      if (activeDate === dateStr) renderChallenge();
+    });
+
+    document.getElementById("admin-user-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("u-username").value.trim().toLowerCase();
+      const name = document.getElementById("u-name").value.trim();
+      const initials = document.getElementById("u-initials").value.trim().toUpperCase().slice(0, 2);
+      const pass = document.getElementById("u-password").value;
+      const color = document.getElementById("u-color").value;
+      const role = document.getElementById("u-role").value;
+
+      const passHash = await hashPassword(pass);
+      const userObj = { username, name, initials, color, role, passHash };
+      await setDoc(doc(db, COL_USERS, username), userObj);
+      allUsers[username] = userObj;
+      e.target.reset();
+      showToast(`Usuario @${username} guardado`);
+      renderAdminUsers();
+      renderCalendar();
+    });
+
+    function renderAdminUsers() {
+      const list = document.getElementById("admin-users-list");
+      list.innerHTML = Object.values(allUsers).map(u => `
+        <div class="user-row">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="avatar" style="background:${u.color}">${escapeHtml(u.initials)}</span>
+            <div>
+              <div style="font-weight:700; font-size:0.9rem;">${escapeHtml(u.name)} <span class="muted">(@${escapeHtml(u.username)})</span></div>
+              <div class="muted" style="font-size:0.75rem;">${u.role === "admin" ? "Administrador" : "Miembro"}</div>
+            </div>
+          </div>
+          ${u.username !== currentUser.username
+            ? `<button class="btn btn-danger btn-sm" data-del-user="${u.username}">Eliminar</button>`
+            : `<span class="muted" style="font-size:0.75rem;">Tú</span>`}
+        </div>
+      `).join("");
+
+      list.querySelectorAll("[data-del-user]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const uname = btn.dataset.delUser;
+          await deleteDoc(doc(db, COL_USERS, uname));
+          delete allUsers[uname];
+          showToast(`Usuario @${uname} eliminado`);
+          renderAdminUsers();
+        });
+      });
+    }
+  </script>
+</body>
+</html>
