@@ -467,6 +467,9 @@
       .cal-day { min-height: 60px; }
       .challenge-title { font-size: 1.24rem; }
     }
+  .reacts{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 0 34px}.photo-card .reacts{margin:0;padding:0 10px 8px}
+    .react{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:2px 9px;font:600 .8rem inherit;font-family:inherit;cursor:pointer}
+    .react.on{border-color:var(--primary);background:rgba(99,102,241,.15)}
   </style>
 </head>
 <body>
@@ -887,6 +890,7 @@
           </div>
           <button id="admin-user-submit" type="submit" class="btn">Crear usuario</button>
         </form>
+        <button id="rebuild-stats-btn" class="btn btn-outline btn-sm" type="button" style="margin-top:12px">🔄 Recalcular contadores de todo el historial</button>
         <div id="admin-users-list" style="margin-top: 14px;"></div>
       </div>
 
@@ -915,7 +919,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
     import {
-      initializeFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, onSnapshot, query, where, documentId, limit
+      initializeFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, onSnapshot, query, where, documentId, limit, deleteField, FieldPath
     } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -930,6 +934,7 @@
 
     const COL_USERS = "pulso_users";
     const COL_CHALLENGES = "pulso_challenges";
+    const COL_SECRETS = "pulso_secrets";   // solución del mito, dueño de la foto misteriosa y autores de confesiones
 
     const app = initializeApp(firebaseConfig);
     const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
@@ -1496,6 +1501,18 @@
     }
 
     function computeUserStats(username) {
+      const stats = computeUserStatsRaw(username), st = (allUsers[username] || {}).st;
+      if (st) {
+        ["total", "firstCount", "correctDetective", "foto", "cadena", "preguntasYDilemas", "apuesta", "confesion", "emojis", "bestStreak"]
+          .forEach(k => { stats[k] = Math.max(stats[k] || 0, st[k] || 0); });
+        const y = new Date(); y.setDate(y.getDate() - 1);
+        const live = st.lastDay === getTodayStr() || st.lastDay === fmtDay(y) ? st.curStreak || 0 : 0;
+        stats.currentStreak = Math.max(stats.currentStreak, live);
+        stats.bestStreak = Math.max(stats.bestStreak, stats.currentStreak);
+      }
+      return stats;
+    }
+    function computeUserStatsRaw(username) {
       const stats = {
         total: 0,
         currentStreak: 0,
@@ -1516,7 +1533,8 @@
       dates.forEach(d => {
         const ch = allChallenges[d];
         if (!ch || !ch.responses) return;
-        const r = ch.responses[username];
+        let r = ch.responses[username];
+        if (!r && ch.type === "confesion" && Object.values(ch.authors || {}).includes(username)) r = { text: "" };
         if (!r) return;
 
         stats.total += 1;
@@ -1666,6 +1684,87 @@
       }
     }
 
+    const revealing = {};
+    const REACT_TYPES = ["pregunta", "foto", "cadena", "confesion", "emojis", "ranking", "apuesta"];
+    const EMOJIS = ["❤️", "😂", "🔥", "👏"];
+    function decorateReactions() {
+      const ch = getCh(activeDate);
+      if (!ch || !REACT_TYPES.includes(ch.type)) return;
+      document.querySelectorAll("#challenge-container [data-rid]").forEach(el => {
+        if (el.classList.contains("blurred")) return;
+        const id = el.dataset.rid, rs = ((ch.responses || {})[id] || {}).reactions || {}, mine = rs[currentUser.username];
+        const bar = document.createElement("div");
+        bar.className = "reacts";
+        bar.innerHTML = EMOJIS.map(e => {
+          const n = Object.values(rs).filter(x => x === e).length;
+          return `<button type="button" class="react ${mine === e ? "on" : ""}" data-react="${escapeHtml(id)}|${e}">${e}${n ? " " + n : ""}</button>`;
+        }).join("");
+        el.appendChild(bar);
+      });
+    }
+    async function react(id, emoji) {
+      const ch = getCh(activeDate), me = currentUser.username;
+      if (!ch || !(ch.responses || {})[id]) return;
+      const mine = ch.responses[id].reactions && ch.responses[id].reactions[me];
+      const ref = doc(db, COL_CHALLENGES, activeDate);
+      try {
+        if (mine === emoji) await T(updateDoc(ref, new FieldPath("responses", id, "reactions", me), deleteField()));
+        else await T(setDoc(ref, { responses: { [id]: { reactions: { [me]: emoji } } } }, { merge: true }));
+      } catch (err) { showToast(explain(err)); }
+    }
+    document.getElementById("challenge-container").addEventListener("click", e => {
+      const b = e.target.closest("[data-react]");
+      if (b) react(...b.dataset.react.split("|"));
+    });
+
+    // ---------- 6 y 5: secretos fuera del reto hasta destaparlos ----------
+    async function revealChallenge(date) {
+      const sec = (await T(getDoc(doc(db, COL_SECRETS, date)))).data() || {};
+      const patch = { revealed: true };
+      ["mitoAnswer", "mistOwner", "authors"].forEach(k => { if (sec[k]) patch[k] = sec[k]; });
+      await T(setDoc(doc(db, COL_CHALLENGES, date), patch, { merge: true }));
+    }
+
+    // ---------- 12: contadores guardados en cada usuario ----------
+    async function bumpStats(ch, firstOfDay) {
+      const me = currentUser.username, t = getTodayStr(), old = currentUser.st || {};
+      if (old.lastDay === t) return;
+      const b = computeUserStatsRaw(me);   // lo que se ve en la ventana cargada; los contadores nunca bajan de ahí
+      const y = new Date(); y.setDate(y.getDate() - 1);
+      const typ = ch.type;
+      const inc = {
+        total: 1, firstCount: firstOfDay ? 1 : 0, foto: typ === "foto" ? 1 : 0, cadena: typ === "cadena" ? 1 : 0,
+        preguntasYDilemas: typ === "pregunta" || typ === "prefieres" ? 1 : 0, apuesta: typ === "apuesta" ? 1 : 0,
+        confesion: typ === "confesion" ? 1 : 0, emojis: typ === "emojis" ? 1 : 0
+      };
+      const st = { lastDay: t, correctDetective: Math.max(old.correctDetective || 0, b.correctDetective || 0) };
+      Object.keys(inc).forEach(k => { st[k] = Math.max((old[k] || 0) + inc[k], b[k] || 0); });
+      st.curStreak = Math.max((old.lastDay === fmtDay(y) ? old.curStreak || 0 : 0) + 1, b.currentStreak || 0);
+      st.bestStreak = Math.max(old.bestStreak || 0, b.bestStreak || 0, st.curStreak);
+      await updateDoc(doc(db, COL_USERS, me), { st });
+    }
+    async function rebuildStats() {
+      if (!confirm("Lee todo el historial una vez y guarda los contadores de cada usuario. ¿Continuar?")) return;
+      const backup = allChallenges;
+      try {
+        const snap = await T(getDocs(collection(db, COL_CHALLENGES)), 60000), all = {};
+        snap.forEach(d => { all[d.id] = d.data(); });
+        allChallenges = all;
+        const dates = Object.keys(all).sort().reverse();
+        for (const u of Object.values(allUsers)) {
+          const s = computeUserStatsRaw(u.username);
+          const last = dates.find(d => { const c = all[d]; return c.responses && (c.responses[u.username] || Object.values(c.authors || {}).includes(u.username)); });
+          const st = { total: s.total, firstCount: s.firstCount, correctDetective: s.correctDetective, foto: s.foto, cadena: s.cadena,
+            preguntasYDilemas: s.preguntasYDilemas, apuesta: s.apuesta, confesion: s.confesion, emojis: s.emojis,
+            bestStreak: s.bestStreak, curStreak: s.currentStreak, lastDay: last || "" };
+          await updateDoc(doc(db, COL_USERS, u.username), { st });
+        }
+        showToast("Contadores recalculados");
+      } catch (err) { showToast(explain(err)); }
+      finally { allChallenges = backup; refreshView(); }
+    }
+    document.getElementById("rebuild-stats-btn").addEventListener("click", rebuildStats);
+
     let unsubs = {};
     const fmtDay = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
 
@@ -1702,6 +1801,7 @@
       const el = document.getElementById("pending-banner"), ch = getCh(activeDate);
       if (!el) return;
       if (!ch || activeDate !== getTodayStr()) { el.textContent = ""; return; }
+      if (ch.type === "confesion") { const n = Object.keys(ch.responses || {}).length; el.textContent = n ? `Confesiones recibidas: ${n}` : ""; return; }
       const done = ch.responses || {};
       const missing = Object.values(allUsers).filter(u => !done[u.username]).map(u => u.name);
       el.textContent = missing.length ? `Faltan por participar: ${missing.join(", ")}` : "🎉 ¡Hoy ha participado toda la familia!";
@@ -1835,6 +1935,15 @@
     // RETO DIARIO
     // =========================================================================
     function renderChallenge() {
+      renderChallengeInner();
+      decorateReactions();
+      const c = getCh(activeDate);   // pasado el día, cualquiera destapa las soluciones guardadas
+      if (c && !c.auto && activeDate < getTodayStr() && !c.revealed && ["mito", "misteriosa", "confesion"].includes(c.type) && !revealing[activeDate]) {
+        revealing[activeDate] = true;
+        revealChallenge(activeDate).catch(() => { revealing[activeDate] = false; });
+      }
+    }
+    function renderChallengeInner() {
       updatePending();
       const todayStr = getTodayStr();
       const isToday = activeDate === todayStr;
@@ -1896,7 +2005,7 @@
             const author = allUsers[uname] || { name: uname, initials: "??", color: "#94a3b8" };
             const voted = allUsers[r.text] || { name: r.text };
             return `
-              <div class="response-item">
+              <div class="response-item" data-rid="${escapeHtml(uname)}">
                 <div class="response-author">
                   ${avatarSpanHtml(author, "avatar-sm")}
                   <span>${escapeHtml(author.name)} votó por <b>${escapeHtml(voted.name)}</b></span>
@@ -1917,7 +2026,7 @@
           bodyHtml += entries.map(([uname, r]) => {
             const author = allUsers[uname] || { name: uname, initials: "??", color: "#94a3b8" };
             return `
-              <div class="response-item">
+              <div class="response-item" data-rid="${escapeHtml(uname)}">
                 <div class="response-author">
                   ${avatarSpanHtml(author, "avatar-sm")}
                   <span>${escapeHtml(author.name)}</span>
@@ -1942,7 +2051,7 @@
             const author = allUsers[uname] || { name: uname, initials: "??", color: "#94a3b8" };
             const isBlurred = !unlocked && uname !== currentUser.username;
             return `
-              <div class="photo-card ${isBlurred ? "blurred" : ""}">
+              <div class="photo-card ${isBlurred ? "blurred" : ""}" data-rid="${escapeHtml(uname)}">
                 <img src="${r.photoData}" alt="Foto de ${escapeHtml(author.name)}" />
                 ${isBlurred ? `<div class="blur-overlay">🔒<br>Sube la tuya para ver la de ${escapeHtml(author.name)}</div>` : ""}
                 <div class="photo-meta">
@@ -2038,7 +2147,7 @@
             const author = allUsers[uname] || { name: uname, initials: "??", color: "#94a3b8" };
             const label = r.text === "real" ? "votó Real ✅" : "votó Inventado ❌";
             return `
-              <div class="response-item">
+              <div class="response-item" data-rid="${escapeHtml(uname)}">
                 <div class="response-author">
                   ${avatarSpanHtml(author, "avatar-sm")}
                   <span>${escapeHtml(author.name)} <span class="muted">${label}</span></span>
@@ -2095,7 +2204,7 @@
           bodyHtml += entries.map(([uname, r]) => {
             const author = allUsers[uname] || { name: uname, initials: "??", color: "#94a3b8" };
             return `
-              <div class="response-item">
+              <div class="response-item" data-rid="${escapeHtml(uname)}">
                 <div class="response-author">
                   ${avatarSpanHtml(author, "avatar-sm")}
                   <span>${escapeHtml(author.name)}</span>
@@ -2147,7 +2256,7 @@
             const author = allUsers[uname] || { name: uname, initials: "??", color: "#94a3b8" };
             const label = r.text === "A" ? `eligió A (${escapeHtml(optA)})` : `eligió B (${escapeHtml(optB)})`;
             return `
-              <div class="response-item">
+              <div class="response-item" data-rid="${escapeHtml(uname)}">
                 <div class="response-author">
                   ${avatarSpanHtml(author, "avatar-sm")}
                   <span>${escapeHtml(author.name)} <span class="muted">${label}</span></span>
@@ -2197,7 +2306,7 @@
             const author = allUsers[uname] || { name: uname, initials: "??", color: "#94a3b8" };
             const voted = allUsers[r.text] || { name: r.text };
             return `
-              <div class="response-item">
+              <div class="response-item" data-rid="${escapeHtml(uname)}">
                 <div class="response-author">
                   ${avatarSpanHtml(author, "avatar-sm")}
                   <span>${escapeHtml(author.name)} votó por <b>${escapeHtml(voted.name)}</b></span>
@@ -2228,7 +2337,7 @@
             const items = Array.isArray(r.items) ? r.items : (r.text ? [r.text] : []);
             const medals = ["🥇", "🥈", "🥉"];
             return `
-              <div class="response-item">
+              <div class="response-item" data-rid="${escapeHtml(uname)}">
                 <div class="response-author">
                   ${avatarSpanHtml(author, "avatar-sm")}
                   <span>${escapeHtml(author.name)}</span>
@@ -2255,7 +2364,7 @@
           bodyHtml += entries.map(([uname, r]) => {
             const author = allUsers[uname] || { name: uname, initials: "??", color: "#94a3b8" };
             return `
-              <div class="response-item">
+              <div class="response-item" data-rid="${escapeHtml(uname)}">
                 <div class="response-author">
                   ${avatarSpanHtml(author, "avatar-sm")}
                   <span>${escapeHtml(author.name)}</span>
@@ -2266,12 +2375,14 @@
         }
       } else if (ch.type === "confesion") {
         const isRevealed = !!ch.revealed || isPast;
+        const myConfId = localStorage.getItem(`pulso_conf_${activeDate}_${currentUser.username}`);
+        const myConf = myConfId ? responses[myConfId] : null;
         if (canPlay) {
           bodyHtml += `
             <form id="resp-form" style="margin-top:14px;">
               <label for="resp-text">Tu confesión (se mostrará anónima hasta que el admin la destape)</label>
-              <textarea id="resp-text" placeholder="Escribe sin miedo..." required>${myResp ? escapeHtml(myResp.text) : ""}</textarea>
-              <button type="submit" class="btn">${myResp ? "Actualizar mi confesión" : "Enviar en secreto 🤫"}</button>
+              <textarea id="resp-text" placeholder="Escribe sin miedo..." required>${myConf ? escapeHtml(myConf.text) : ""}</textarea>
+              <button type="submit" class="btn">${myConf ? "Actualizar mi confesión" : "Enviar en secreto 🤫"}</button>
             </form>`;
         }
 
@@ -2283,10 +2394,10 @@
         if (entries.length) {
           bodyHtml += `<div style="margin-top:16px;"><strong style="font-size:0.86rem;">Confesiones (${entries.length})</strong>`;
           bodyHtml += entries.map(([uname, r], i) => {
-            const author = allUsers[uname] || { name: uname, initials: "??", color: "#94a3b8" };
-            const isMine = uname === currentUser.username;
+            const author = allUsers[(ch.authors || {})[uname] || uname] || { name: "?", initials: "??", color: "#94a3b8" };
+            const isMine = uname === myConfId || uname === currentUser.username;
             return `
-              <div class="response-item">
+              <div class="response-item" data-rid="${escapeHtml(uname)}">
                 <div class="response-author">
                   ${isRevealed
                     ? `${avatarSpanHtml(author, "avatar-sm")}<span>${escapeHtml(author.name)}</span>`
@@ -2320,7 +2431,7 @@
           bodyHtml += entries.map(([uname, r]) => {
             const author = allUsers[uname] || { name: uname, initials: "??", color: "#94a3b8" };
             return `
-              <div class="response-item">
+              <div class="response-item" data-rid="${escapeHtml(uname)}">
                 <div class="response-author">
                   ${avatarSpanHtml(author, "avatar-sm")}
                   <span>${escapeHtml(author.name)} apostó: <b>${escapeHtml(r.text)}</b></span>
@@ -2389,7 +2500,7 @@
       const revealBtn = document.getElementById("admin-reveal-mito-btn");
       if (revealBtn) {
         revealBtn.addEventListener("click", async () => {
-          await setDoc(doc(db, COL_CHALLENGES, activeDate), { revealed: true }, { merge: true });
+          await T(revealChallenge(activeDate));
           ch.revealed = true;
           showToast("Veredicto revelado para todos");
           renderChallenge();
@@ -2431,12 +2542,34 @@
         showToast("Este reto ya no admite más contenido (límite de tamaño). Avisa al admin.");
         return;
       }
-      const { auto, ...base } = ch;
+      const { auto, mitoAnswer, mistOwner, ...base } = ch;
+      const me = currentUser.username, conf = ch.type === "confesion";
+      const first = conf ? !(ch.done && ch.done[me]) : !(ch.responses && ch.responses[me]);
+      const firstOfDay = Object.keys(ch.responses || {}).length === 0;
       try {
-        await T(setDoc(doc(db, COL_CHALLENGES, activeDate),
-          { ...(auto ? base : {}), responses: { [currentUser.username]: payload } }, { merge: true }));
+        if (auto && (mitoAnswer || mistOwner)) {
+          const sec = {};
+          if (mitoAnswer) sec.mitoAnswer = mitoAnswer;
+          if (mistOwner) sec.mistOwner = mistOwner;
+          await T(setDoc(doc(db, COL_SECRETS, activeDate), sec, { merge: true }));
+        }
+        let data;
+        if (conf) {   // confesión: se guarda con un id al azar y sin autor; el autor queda aparte, en secretos
+          const key = `pulso_conf_${activeDate}_${me}`;
+          let id = localStorage.getItem(key);
+          if (!id) {   // ¿ya la envió desde otro dispositivo? (solo se comprueba aquí, nunca se muestra)
+            const sec = (await T(getDoc(doc(db, COL_SECRETS, activeDate)))).data() || {};
+            if (Object.values(sec.authors || {}).includes(me)) { showToast("Ya enviaste tu confesión desde otro dispositivo."); return; }
+          }
+          if (!id) id = "c_" + toHex(crypto.getRandomValues(new Uint8Array(8)));
+          await T(setDoc(doc(db, COL_SECRETS, activeDate), { authors: { [id]: me } }, { merge: true }));
+          localStorage.setItem(key, id);
+          data = { responses: { [id]: { text: payload.text } } };
+        } else data = { responses: { [me]: payload } };
+        await T(setDoc(doc(db, COL_CHALLENGES, activeDate), { ...(auto ? base : {}), ...data }, { merge: true }));
       } catch (err) { showToast(explain(err)); return; }
       showToast("¡Guardado!");
+      if (first && !conf && activeDate === getTodayStr()) bumpStats(ch, firstOfDay).catch(() => {});
     }
 
     // =========================================================================
@@ -2463,7 +2596,7 @@
         const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
         const ch = allChallenges[dateStr];
         const meta = ch ? TYPE_META[ch.type] : null;
-        const respUsers = ch && ch.responses ? Object.keys(ch.responses) : [];
+        const respUsers = !ch ? [] : (ch.type === "confesion" ? Object.values(ch.authors || {}) : Object.keys(ch.responses || {}));
 
         const initialsHtml = respUsers.map(uname => {
           const u = allUsers[uname];
@@ -2703,7 +2836,8 @@
         return;
       }
       if (!confirm(`¿Seguro que quieres borrar todas las respuestas del ${dateStr}?`)) return;
-      await updateDoc(doc(db, COL_CHALLENGES, dateStr), { responses: {} });
+      await updateDoc(doc(db, COL_CHALLENGES, dateStr), { responses: {}, done: deleteField() });
+      await setDoc(doc(db, COL_SECRETS, dateStr), { authors: deleteField() }, { merge: true });
       allChallenges[dateStr].responses = {};
       showToast(`Respuestas de ${dateStr} borradas`);
       renderCalendar();
@@ -2742,9 +2876,11 @@
         const existing = allChallenges[dateStr] || { responses: {} };
         const sameType = existing.type === type;
         const data = { type, prompt, responses: sameType ? (existing.responses || {}) : {} };
+        const secret = {};
 
         if (type === "mito") {
-          data.mitoAnswer = document.getElementById("ch-mito-answer").value;
+          secret.mitoAnswer = document.getElementById("ch-mito-answer").value;
+          if (existing.revealed) data.mitoAnswer = secret.mitoAnswer;
           data.mitoRevealed = document.getElementById("ch-mito-revealed").value;
           data.mitoExplanation = document.getElementById("ch-mito-explanation").value.trim();
           data.revealed = existing.revealed || false;
@@ -2773,7 +2909,8 @@
             return;
           }
           data.mistPhotoData = photo;
-          data.mistOwner = document.getElementById("ch-mist-owner").value;
+          secret.mistOwner = document.getElementById("ch-mist-owner").value;
+          if (existing.revealed) data.mistOwner = secret.mistOwner;
           data.mistNote = document.getElementById("ch-mist-note").value.trim();
           data.revealed = existing.revealed || false;
         } else if (type === "confesion") {
@@ -2786,7 +2923,10 @@
         const { responses: keepResp, ...rest } = data;
         await T(setDoc(doc(db, COL_CHALLENGES, dateStr), rest, { merge: true }));
         if (!sameType && existing.responses && Object.keys(existing.responses).length) await updateDoc(doc(db, COL_CHALLENGES, dateStr), { responses: {} });
-        allChallenges[dateStr] = data;
+        if (type === "mito" || type === "misteriosa") {
+          await T(setDoc(doc(db, COL_SECRETS, dateStr), secret, { merge: true }));
+          if (!existing.revealed) await updateDoc(doc(db, COL_CHALLENGES, dateStr), { mitoAnswer: deleteField(), mistOwner: deleteField() });
+        }
         showToast(`Reto guardado para ${dateStr}`);
         renderCalendar();
         if (activeDate === dateStr) renderChallenge();
