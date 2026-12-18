@@ -6,56 +6,96 @@
   <title>Pulso Diario — Súper Familia Game</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✨</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #f6f3ee;
+      --bg-accent: radial-gradient(circle at 12% 10%, rgba(251, 191, 36, 0.14), transparent 36%),
+                   radial-gradient(circle at 88% 12%, rgba(236, 72, 153, 0.10), transparent 34%),
+                   radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.08), transparent 40%);
       --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
+      --card-soft: #faf8f5;
+      --text: #1c1917;
+      --muted: #78716c;
+      --border: #e7e2da;
       --primary: #4f46e5;
       --primary-hover: #4338ca;
+      --shadow: 0 10px 30px rgba(28, 25, 23, 0.06);
+      --shadow-sm: 0 4px 14px rgba(28, 25, 23, 0.05);
 
       /* Colores por tipo de actividad */
-      --c-quien: #ec4899;     /* Rosa */
-      --c-pregunta: #8b5cf6;  /* Violeta */
-      --c-foto: #0ea5e9;      /* Azul cielo */
-      --c-cadena: #10b981;    /* Esmeralda */
+      --c-quien: #e11d74;
+      --c-pregunta: #7c3aed;
+      --c-foto: #0284c7;
+      --c-cadena: #059669;
+    }
+
+    [data-theme="dark"] {
+      --bg: #141210;
+      --bg-accent: radial-gradient(circle at 15% 10%, rgba(124, 58, 237, 0.18), transparent 38%),
+                   radial-gradient(circle at 85% 15%, rgba(225, 29, 116, 0.14), transparent 36%);
+      --card: #1f1c19;
+      --card-soft: #27231f;
+      --text: #f5f2ed;
+      --muted: #a8a29e;
+      --border: #342f2a;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+      --shadow-sm: 0 6px 16px rgba(0, 0, 0, 0.25);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image: var(--bg-accent);
+      background-attachment: fixed;
       color: var(--text);
       line-height: 1.5;
-      padding-bottom: 40px;
+      padding-bottom: 52px;
+      min-height: 100vh;
+      transition: background-color 0.25s, color 0.25s;
     }
 
-    .container { max-width: 720px; margin: 0 auto; padding: 16px; }
+    h1, h2.challenge-title, .brand-title {
+      font-family: 'Fraunces', Georgia, serif;
+      letter-spacing: -0.02em;
+    }
+
+    .container { max-width: 760px; margin: 0 auto; padding: 18px 16px; }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .card-soft {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
 
     /* Login */
     .login-wrap {
-      min-height: 90vh;
+      min-height: 92vh;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px;
-      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
-      margin-bottom: 16px;
-    }
-    .login-card { width: 100%; max-width: 390px; padding: 28px; text-align: center; }
+    .login-card { width: 100%; max-width: 410px; padding: 34px 28px; text-align: center; }
     .logo-badge {
       display: inline-flex; align-items: center; justify-content: center;
-      width: 52px; height: 52px; border-radius: 16px;
-      background: linear-gradient(135deg, var(--primary), #ec4899);
-      color: white; font-size: 26px; margin-bottom: 12px;
+      width: 60px; height: 60px; border-radius: 20px;
+      background: linear-gradient(135deg, #4f46e5, #e11d74, #f59e0b);
+      color: white; font-size: 30px; margin-bottom: 14px;
+      box-shadow: 0 10px 24px rgba(79, 70, 229, 0.28);
     }
 
     /* Header & Nav */
@@ -63,99 +103,134 @@
       display: flex; align-items: center; justify-content: space-between;
       margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; }
-    .user-pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--card); border: 1px solid var(--border);
-      padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #4f46e5, #e11d74);
+      color: white; font-size: 1.15rem; box-shadow: var(--shadow-sm);
     }
+    .brand-title { font-size: 1.32rem; font-weight: 700; }
+
+    .user-pill {
+      display: inline-flex; align-items: center; gap: 9px;
+      background: var(--card); border: 1px solid var(--border);
+      padding: 5px 12px 5px 6px; border-radius: 999px;
+      font-size: 0.86rem; font-weight: 700; cursor: pointer;
+      box-shadow: var(--shadow-sm); transition: 0.15s;
+    }
+    .user-pill:hover { transform: translateY(-1px); border-color: var(--primary); }
+
     .avatar {
       display: inline-flex; align-items: center; justify-content: center;
-      width: 26px; height: 26px; border-radius: 50%;
-      color: white; font-weight: 700; font-size: 0.72rem; flex-shrink: 0;
+      width: 32px; height: 32px; border-radius: 50%;
+      color: white; font-weight: 800; font-size: 0.76rem; flex-shrink: 0;
+      overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
     }
+    .avatar svg { width: 100%; height: 100%; display: block; }
+    .avatar-sm { width: 24px; height: 24px; font-size: 0.65rem; }
+    .avatar-lg { width: 88px; height: 88px; font-size: 1.8rem; border: 3px solid var(--card); box-shadow: var(--shadow); }
+
     .tabs {
-      display: flex; gap: 6px; background: #e2e8f0; padding: 4px;
-      border-radius: 12px; margin-bottom: 18px;
+      display: flex; gap: 6px; background: var(--card); border: 1px solid var(--border);
+      padding: 5px; border-radius: 15px; margin-bottom: 18px; box-shadow: var(--shadow-sm);
     }
     .tab-btn {
       flex: 1; border: none; background: transparent; padding: 9px 10px;
-      border-radius: 9px; font-weight: 600; font-size: 0.88rem;
-      color: #475569; cursor: pointer; transition: 0.15s;
+      border-radius: 11px; font-weight: 700; font-size: 0.86rem;
+      color: var(--muted); cursor: pointer; transition: 0.18s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
     }
-    .tab-btn.active { background: var(--card); color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+    .tab-btn.active {
+      background: var(--primary); color: #fff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
 
     /* Inputs & Buttons */
-    label { display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 4px; text-align: left; }
+    label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-bottom: 5px; text-align: left; text-transform: uppercase; letter-spacing: 0.03em; }
     input, select, textarea {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
-      border-radius: 10px; font-family: inherit; font-size: 0.94rem;
-      margin-bottom: 12px; background: #fff; color: var(--text);
+      width: 100%; padding: 11px 13px; border: 1.5px solid var(--border);
+      border-radius: 12px; font-family: inherit; font-size: 0.94rem;
+      margin-bottom: 12px; background: var(--card-soft); color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    textarea { resize: vertical; min-height: 76px; }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+    textarea { resize: vertical; min-height: 82px; }
+
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       background: var(--primary); color: #fff; border: none;
-      padding: 10px 16px; border-radius: 10px; font-weight: 600;
-      font-size: 0.92rem; cursor: pointer; transition: 0.15s; width: 100%;
+      padding: 11px 16px; border-radius: 12px; font-weight: 700;
+      font-size: 0.92rem; cursor: pointer; transition: 0.18s; width: 100%;
     }
-    .btn:hover:not(:disabled) { background: var(--primary-hover); }
-    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
-    .btn-sm { padding: 6px 12px; font-size: 0.82rem; width: auto; }
-    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
-    .btn-outline:hover:not(:disabled) { background: #f1f5f9; }
+    .btn:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-sm { padding: 7px 13px; font-size: 0.82rem; width: auto; border-radius: 10px; }
+    .btn-outline { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
+    .btn-outline:hover:not(:disabled) { background: var(--card-soft); }
     .btn-danger { background: #ef4444; }
     .btn-danger:hover:not(:disabled) { background: #dc2626; }
 
-    /* Badges por tipo */
+    /* Badges & Reto Diario */
     .type-badge {
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px 11px; border-radius: 999px; color: white;
-      font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
+      padding: 5px 12px; border-radius: 999px; color: white;
+      font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
     }
     .bg-quien { background: var(--c-quien); }
     .bg-pregunta { background: var(--c-pregunta); }
     .bg-foto { background: var(--c-foto); }
     .bg-cadena { background: var(--c-cadena); }
 
-    /* Reto Diario */
-    .challenge-title { font-size: 1.25rem; font-weight: 800; margin: 12px 0 6px; line-height: 1.3; }
-    .vote-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 12px 0; }
-    .vote-option {
-      display: flex; align-items: center; gap: 8px;
-      border: 2px solid var(--border); background: #fff;
-      padding: 10px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+    .challenge-card {
+      position: relative;
+      overflow: hidden;
+      border-top: 5px solid var(--accent, var(--primary));
     }
-    .vote-option.selected { border-color: var(--c-quien); background: #fdf2f8; }
+    .challenge-title { font-size: 1.42rem; font-weight: 700; margin: 12px 0 8px; line-height: 1.28; }
+
+    .vote-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+    .vote-option {
+      display: flex; align-items: center; gap: 10px;
+      border: 2px solid var(--border); background: var(--card-soft); color: var(--text);
+      padding: 10px 12px; border-radius: 14px; cursor: pointer; font-weight: 700; font-size: 0.9rem;
+      transition: 0.16s;
+    }
+    .vote-option:hover { transform: translateY(-2px); border-color: var(--c-quien); }
+    .vote-option.selected { border-color: var(--c-quien); background: rgba(225, 29, 116, 0.1); }
 
     /* Efecto desbloqueo Foto */
     .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
-    .photo-card { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #fff; position: relative; }
-    .photo-card img { width: 100%; height: 210px; object-fit: cover; display: block; transition: filter 0.3s; }
-    .blurred img { filter: blur(18px) brightness(0.92); transform: scale(1.06); }
+    .photo-card {
+      border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+      background: var(--card-soft); position: relative; box-shadow: var(--shadow-sm);
+    }
+    .photo-card img { width: 100%; height: 220px; object-fit: cover; display: block; transition: filter 0.35s, transform 0.35s; }
+    .blurred img { filter: blur(18px) brightness(0.9); transform: scale(1.08); }
     .blur-overlay {
       position: absolute; inset: 0; display: flex; flex-direction: column;
       align-items: center; justify-content: center; text-align: center;
-      background: rgba(15, 23, 42, 0.25); color: white; padding: 14px;
+      background: rgba(28, 25, 23, 0.38); color: white; padding: 14px;
       font-weight: 700; font-size: 0.9rem; backdrop-filter: blur(2px);
     }
-    .photo-meta { padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; font-size: 0.82rem; font-weight: 600; }
+    .photo-meta { padding: 9px 11px; display: flex; align-items: center; justify-content: space-between; font-size: 0.82rem; font-weight: 700; gap: 6px; }
 
-    /* Cadena y checklist */
-    .checklist { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+    /* Cadena */
+    .checklist { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0; }
     .check-pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
-      border: 1px solid var(--border); background: #f1f5f9; color: #64748b;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px 4px 5px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      border: 1px solid var(--border); background: var(--card-soft); color: var(--muted);
     }
-    .check-pill.done { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+    .check-pill.done { background: rgba(5, 150, 105, 0.12); border-color: rgba(5, 150, 105, 0.4); color: #059669; }
     .story-box {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; margin: 12px 0; font-size: 0.96rem; line-height: 1.65;
+      background: var(--card-soft); border: 1px solid var(--border); border-radius: 16px;
+      padding: 15px; margin: 12px 0; font-size: 0.98rem; line-height: 1.7;
     }
-    .story-segment {
-      display: inline; padding: 2px 4px; border-radius: 6px; margin-right: 4px;
-    }
+    .story-segment { display: inline; padding: 2px 5px; border-radius: 6px; margin-right: 4px; }
 
     /* Respuestas */
     .response-item {
@@ -163,44 +238,65 @@
       display: flex; flex-direction: column; gap: 6px;
     }
     .response-item:first-child { border-top: none; }
-    .response-author { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9rem; }
+    .response-author { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 0.9rem; }
 
     /* Calendario */
-    .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-    .cal-weekdays div { text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--muted); padding-bottom: 4px; }
+    .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; }
+    .cal-weekdays div { text-align: center; font-size: 0.75rem; font-weight: 800; color: var(--muted); padding-bottom: 4px; }
     .cal-day {
-      min-height: 70px; border: 1px solid var(--border); border-radius: 10px;
-      padding: 5px; background: #fff; cursor: pointer; display: flex; flex-direction: column;
-      justify-content: space-between; transition: 0.15s;
+      min-height: 76px; border: 1px solid var(--border); border-radius: 12px;
+      padding: 6px; background: var(--card-soft); cursor: pointer; display: flex; flex-direction: column;
+      justify-content: space-between; transition: 0.16s;
     }
-    .cal-day:hover { border-color: var(--primary); }
-    .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
-    .cal-day.today { border: 2px solid var(--primary); }
-    .cal-num { font-size: 0.75rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
-    .cal-dot { width: 8px; height: 8px; border-radius: 50%; }
-    .cal-initials { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 4px; }
+    .cal-day:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .cal-day.empty { background: transparent; border-color: transparent; cursor: default; pointer-events: none; }
+    .cal-day.today { border: 2px solid var(--primary); box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.15); }
+    .cal-num { font-size: 0.76rem; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+    .cal-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .cal-initials { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
     .mini-init {
       font-size: 0.62rem; font-weight: 800; color: #fff;
-      padding: 1px 4px; border-radius: 4px; line-height: 1.2;
+      padding: 1px 4px; border-radius: 5px; line-height: 1.25;
     }
-    .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
-    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Perfil & Editor de Avatar */
+    .profile-hero {
+      display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+      padding: 16px; border-radius: 18px; background: var(--card-soft);
+      border: 1px solid var(--border); margin-bottom: 16px;
+    }
+    .avatar-grid-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+    .swatch-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .swatch {
+      width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent;
+      cursor: pointer; transition: transform 0.15s;
+    }
+    .swatch:hover { transform: scale(1.1); }
+    .swatch.active { border-color: var(--text); box-shadow: 0 0 0 2px var(--card) inset; }
 
     /* Admin table */
     .user-row {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 0; border-top: 1px solid var(--border); gap: 8px; flex-wrap: wrap;
+      padding: 11px 0; border-top: 1px solid var(--border); gap: 8px; flex-wrap: wrap;
     }
     .user-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .hidden { display: none !important; }
     .muted { color: var(--muted); font-size: 0.86rem; }
-    .error-msg { color: #dc2626; font-size: 0.85rem; font-weight: 600; margin-bottom: 10px; }
+    .error-msg { color: #dc2626; font-size: 0.85rem; font-weight: 700; margin-bottom: 10px; }
     .toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: #0f172a; color: white; padding: 10px 18px; border-radius: 999px;
-      font-size: 0.86rem; font-weight: 600; z-index: 999; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+      background: #1c1917; color: #fff; padding: 11px 20px; border-radius: 999px;
+      font-size: 0.86rem; font-weight: 700; z-index: 999; box-shadow: 0 12px 28px rgba(0,0,0,0.28);
+    }
+
+    @media (max-width: 560px) {
+      .row-2, .avatar-grid-options { grid-template-columns: 1fr; }
+      .cal-day { min-height: 60px; }
+      .challenge-title { font-size: 1.24rem; }
     }
   </style>
 </head>
@@ -210,8 +306,8 @@
   <div id="login-view" class="container login-wrap">
     <div class="card login-card">
       <div class="logo-badge">✨</div>
-      <h1 style="font-size: 1.5rem; margin-bottom: 4px;">Pulso Diario</h1>
-      <p class="muted" style="margin-bottom: 20px;">Un pequeño reto cada día para seguir cerca</p>
+      <h1 style="font-size: 1.75rem; margin-bottom: 4px;">Pulso Diario</h1>
+      <p class="muted" style="margin-bottom: 22px;">Un pequeño reto cada día para seguir cerca</p>
       <div id="login-error" class="error-msg hidden"></div>
       <form id="login-form">
         <label for="login-user">Usuario</label>
@@ -220,7 +316,7 @@
         <input id="login-pass" type="password" placeholder="••••••••" required autocomplete="current-password" />
         <button id="login-submit" type="submit" class="btn">Entrar</button>
       </form>
-      <p id="setup-hint" class="muted" style="margin-top: 14px; font-size: 0.78rem;">
+      <p class="muted" style="margin-top: 16px; font-size: 0.78rem;">
         Primer acceso admin: <b>admin</b> / <b>admin123</b>
       </p>
     </div>
@@ -230,27 +326,33 @@
   <div id="app-view" class="container hidden">
     <header>
       <div class="brand">
-        <span style="font-size: 1.3rem;">✨</span> Pulso Diario
+        <span class="brand-icon">✨</span>
+        <div>
+          <div class="brand-title">Pulso Diario</div>
+          <div class="muted" style="font-size: 0.74rem; line-height: 1;">Súper Familia Game</div>
+        </div>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
-        <div class="user-pill">
+        <button id="theme-toggle-btn" class="btn btn-outline btn-sm" title="Cambiar tema">🌙</button>
+        <button id="profile-pill-btn" class="user-pill" title="Abrir mi perfil">
           <span id="header-avatar" class="avatar"></span>
           <span id="header-name"></span>
-        </div>
+        </button>
         <button id="logout-btn" class="btn btn-outline btn-sm">Salir</button>
       </div>
     </header>
 
     <div class="tabs">
-      <button class="tab-btn active" data-tab="hoy">Hoy</button>
-      <button class="tab-btn" data-tab="calendario">Calendario</button>
-      <button id="tab-admin-btn" class="tab-btn hidden" data-tab="admin">Admin</button>
+      <button class="tab-btn active" data-tab="hoy">☀️ Hoy</button>
+      <button class="tab-btn" data-tab="calendario">📅 Calendario</button>
+      <button class="tab-btn" data-tab="perfil">🎨 Mi perfil</button>
+      <button id="tab-admin-btn" class="tab-btn hidden" data-tab="admin">⚙️ Admin</button>
     </div>
 
     <!-- PESTAÑA HOY -->
     <section id="tab-hoy">
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
-        <span id="active-date-label" style="font-weight:700; font-size:0.95rem;"></span>
+        <span id="active-date-label" style="font-weight:800; font-size:0.95rem;"></span>
         <button id="back-today-btn" class="btn btn-outline btn-sm hidden">Volver a hoy</button>
       </div>
       <div id="challenge-container"></div>
@@ -261,7 +363,7 @@
       <div class="card">
         <div class="cal-header">
           <button id="prev-month" class="btn btn-outline btn-sm">◀</button>
-          <strong id="cal-month-title" style="font-size:1.05rem;"></strong>
+          <strong id="cal-month-title" style="font-size:1.1rem;"></strong>
           <button id="next-month" class="btn btn-outline btn-sm">▶</button>
         </div>
         <div class="cal-weekdays">
@@ -277,9 +379,110 @@
       </div>
     </section>
 
+    <!-- PESTAÑA MI PERFIL -->
+    <section id="tab-perfil" class="hidden">
+      <div class="card">
+        <h3 style="margin-bottom: 12px;">🎨 Mi avatar y perfil</h3>
+        <div class="profile-hero">
+          <div id="pf-avatar-preview" class="avatar avatar-lg"></div>
+          <div style="flex:1; min-width: 180px;">
+            <div id="pf-preview-name" style="font-size: 1.2rem; font-weight: 800;"></div>
+            <div id="pf-preview-user" class="muted"></div>
+            <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+              <button id="pf-random-avatar-btn" class="btn btn-outline btn-sm" type="button">🎲 Sorpréndeme</button>
+              <button id="pf-toggle-mode-btn" class="btn btn-outline btn-sm" type="button">Usar iniciales</button>
+            </div>
+          </div>
+        </div>
+
+        <form id="profile-form">
+          <div class="row-2">
+            <div>
+              <label for="pf-name">Nombre visible</label>
+              <input id="pf-name" type="text" required />
+            </div>
+            <div>
+              <label for="pf-initials">Iniciales (2 letras)</label>
+              <input id="pf-initials" type="text" maxlength="2" required />
+            </div>
+          </div>
+
+          <div id="avatar-builder-controls" class="card-soft" style="margin-bottom: 14px;">
+            <div class="avatar-grid-options">
+              <div>
+                <label for="av-hair">Peinado / Gorro</label>
+                <select id="av-hair">
+                  <option value="short">Corto clásico</option>
+                  <option value="curly">Rizado</option>
+                  <option value="long">Melena</option>
+                  <option value="bun">Moño alto</option>
+                  <option value="cap">Gorra</option>
+                  <option value="none">Calvo / Sin pelo</option>
+                </select>
+              </div>
+              <div>
+                <label for="av-eyes">Expresión</label>
+                <select id="av-eyes">
+                  <option value="happy">Sonriente</option>
+                  <option value="wink">Guiño</option>
+                  <option value="big">Ojos grandes</option>
+                  <option value="cool">Tranquilo</option>
+                </select>
+              </div>
+              <div>
+                <label for="av-accessory">Accesorio</label>
+                <select id="av-accessory">
+                  <option value="none">Ninguno</option>
+                  <option value="glasses">Gafas redondas</option>
+                  <option value="sunglasses">Gafas de sol</option>
+                  <option value="mustache">Bigote</option>
+                  <option value="blush">Colorete</option>
+                </select>
+              </div>
+              <div>
+                <label for="av-mouth">Sonrisa</label>
+                <select id="av-mouth">
+                  <option value="smile">Sonrisa</option>
+                  <option value="grin">Risa grande</option>
+                  <option value="neutral">Seria / Pícaro</option>
+                  <option value="wow">Sorpresa</option>
+                </select>
+              </div>
+            </div>
+
+            <label>Color de piel</label>
+            <div id="swatches-skin" class="swatch-row"></div>
+            <label>Color de pelo / gorro</label>
+            <div id="swatches-hair" class="swatch-row"></div>
+            <label>Color de fondo / ficha</label>
+            <div id="swatches-bg" class="swatch-row"></div>
+          </div>
+
+          <button type="submit" class="btn">Guardar mi perfil y avatar</button>
+        </form>
+      </div>
+
+      <!-- Cambio de contraseña personal -->
+      <div class="card">
+        <h3 style="margin-bottom: 10px;">🔑 Cambiar mi contraseña</h3>
+        <form id="profile-password-form">
+          <div class="row-2">
+            <div>
+              <label for="pf-pass-current">Contraseña actual</label>
+              <input id="pf-pass-current" type="password" required />
+            </div>
+            <div>
+              <label for="pf-pass-new">Nueva contraseña</label>
+              <input id="pf-pass-new" type="password" minlength="4" placeholder="Mínimo 4 caracteres" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-outline">Actualizar mi contraseña</button>
+        </form>
+      </div>
+    </section>
+
     <!-- PESTAÑA ADMIN -->
     <section id="tab-admin" class="hidden">
-      <!-- Programar Reto -->
       <div class="card">
         <h3 style="margin-bottom: 10px;">📅 Programar reto diario</h3>
         <form id="admin-challenge-form">
@@ -307,7 +510,6 @@
         </div>
       </div>
 
-      <!-- Gestión de Usuarios -->
       <div class="card">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
           <h3 id="admin-user-form-title">👥 Crear usuario</h3>
@@ -337,7 +539,7 @@
           <div class="row-2">
             <div>
               <label for="u-color">Color</label>
-              <input id="u-color" type="color" value="#0ea5e9" style="height:40px; padding:4px;" />
+              <input id="u-color" type="color" value="#0284c7" style="height:44px; padding:4px;" />
             </div>
             <div>
               <label for="u-role">Rol</label>
@@ -352,7 +554,6 @@
         <div id="admin-users-list" style="margin-top: 14px;"></div>
       </div>
 
-      <!-- Cambio rápido de contraseña -->
       <div class="card">
         <h3 style="margin-bottom: 10px;">🔑 Cambiar contraseña de un usuario</h3>
         <form id="admin-password-form">
@@ -398,10 +599,10 @@
     const db = getFirestore(app);
 
     const TYPE_META = {
-      quien:    { label: "¿Quién de nosotros?", cls: "bg-quien",    color: "#ec4899" },
-      pregunta: { label: "Pregunta",            cls: "bg-pregunta", color: "#8b5cf6" },
-      foto:     { label: "Foto del día",        cls: "bg-foto",     color: "#0ea5e9" },
-      cadena:   { label: "Cadena",              cls: "bg-cadena",   color: "#10b981" }
+      quien:    { label: "¿Quién de nosotros?", cls: "bg-quien",    color: "#e11d74" },
+      pregunta: { label: "Pregunta",            cls: "bg-pregunta", color: "#7c3aed" },
+      foto:     { label: "Foto del día",        cls: "bg-foto",     color: "#0284c7" },
+      cadena:   { label: "Cadena",              cls: "bg-cadena",   color: "#059669" }
     };
 
     const IDEAS = [
@@ -415,12 +616,29 @@
       { type: "cadena", prompt: "El viaje empezó bien, hasta que alguien sacó de la mochila..." }
     ];
 
+    const SKIN_TONES = ["#fde2c8", "#f4c7a1", "#e0a378", "#c28055", "#8d5524", "#5c3818"];
+    const HAIR_COLORS = ["#1f2937", "#4b3621", "#8d5524", "#d97706", "#b91c1c", "#64748b", "#0ea5e9", "#9333ea"];
+    const BG_COLORS = ["#4f46e5", "#e11d74", "#7c3aed", "#0284c7", "#059669", "#d97706", "#dc2626", "#0f766e", "#334155"];
+
     let currentUser = null;
     let editingUsername = null;
     let allUsers = {};
     let allChallenges = {};
     let activeDate = getTodayStr();
     let calCursor = new Date();
+    let draftAvatar = null;
+
+    // Tema claro/oscuro
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      document.getElementById("theme-toggle-btn").textContent = theme === "dark" ? "☀️" : "🌙";
+      localStorage.setItem("pulso_theme", theme);
+    }
+    applyTheme(localStorage.getItem("pulso_theme") || "light");
+    document.getElementById("theme-toggle-btn").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      applyTheme(cur === "dark" ? "light" : "dark");
+    });
 
     function getTodayStr() {
       const d = new Date();
@@ -437,7 +655,13 @@
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.add("hidden"), 2600);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2700);
+    }
+
+    function escapeHtml(text) {
+      const d = document.createElement("div");
+      d.textContent = text || "";
+      return d.innerHTML;
     }
 
     function compressImageToBase64(file, maxWidth = 700, quality = 0.65) {
@@ -461,12 +685,107 @@
       });
     }
 
-    function escapeHtml(text) {
-      const d = document.createElement("div");
-      d.textContent = text || "";
-      return d.innerHTML;
+    // =========================================================================
+    // GENERADOR DE AVATARES SVG
+    // =========================================================================
+    function defaultAvatar(color = "#4f46e5") {
+      return {
+        mode: "svg",
+        skin: "#f4c7a1",
+        hair: "short",
+        hairColor: "#1f2937",
+        eyes: "happy",
+        mouth: "smile",
+        accessory: "none",
+        bg: color
+      };
     }
 
+    function buildAvatarSvg(av) {
+      const skin = av.skin || "#f4c7a1";
+      const hc = av.hairColor || "#1f2937";
+      const bg = av.bg || "#4f46e5";
+
+      let hairBack = "";
+      let hairFront = "";
+      if (av.hair === "short") {
+        hairFront = `<path d="M26 42 C26 20, 74 20, 74 42 C70 30, 34 28, 26 42 Z" fill="${hc}" />`;
+      } else if (av.hair === "curly") {
+        hairBack = `<circle cx="30" cy="36" r="12" fill="${hc}"/><circle cx="70" cy="36" r="12" fill="${hc}"/><circle cx="42" cy="24" r="12" fill="${hc}"/><circle cx="58" cy="24" r="12" fill="${hc}"/><circle cx="50" cy="22" r="12" fill="${hc}"/>`;
+      } else if (av.hair === "long") {
+        hairBack = `<path d="M22 44 C22 18, 78 18, 78 44 L80 80 L20 80 Z" fill="${hc}" />`;
+        hairFront = `<path d="M27 42 C32 28, 68 28, 73 42 C66 32, 34 32, 27 42 Z" fill="${hc}" />`;
+      } else if (av.hair === "bun") {
+        hairBack = `<circle cx="50" cy="18" r="12" fill="${hc}"/>`;
+        hairFront = `<path d="M26 42 C26 22, 74 22, 74 42 C66 31, 34 31, 26 42 Z" fill="${hc}" />`;
+      } else if (av.hair === "cap") {
+        hairFront = `<path d="M24 38 C24 19, 76 19, 76 38 Z" fill="${hc}" /><rect x="20" y="36" width="60" height="7" rx="3.5" fill="${hc}" />`;
+      }
+
+      let eyes = `<circle cx="40" cy="48" r="3.2" fill="#1c1917"/><circle cx="60" cy="48" r="3.2" fill="#1c1917"/>`;
+      if (av.eyes === "wink") {
+        eyes = `<path d="M35 48 Q40 44 45 48" stroke="#1c1917" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="60" cy="48" r="3.2" fill="#1c1917"/>`;
+      } else if (av.eyes === "big") {
+        eyes = `<circle cx="40" cy="48" r="4.6" fill="#fff"/><circle cx="40" cy="48" r="2.6" fill="#1c1917"/><circle cx="60" cy="48" r="4.6" fill="#fff"/><circle cx="60" cy="48" r="2.6" fill="#1c1917"/>`;
+      } else if (av.eyes === "cool") {
+        eyes = `<path d="M35 48 L45 48" stroke="#1c1917" stroke-width="3" stroke-linecap="round"/><path d="M55 48 L65 48" stroke="#1c1917" stroke-width="3" stroke-linecap="round"/>`;
+      }
+
+      let mouth = `<path d="M40 60 Q50 68 60 60" stroke="#1c1917" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      if (av.mouth === "grin") {
+        mouth = `<path d="M38 58 Q50 72 62 58 Z" fill="#fff" stroke="#1c1917" stroke-width="2.5" stroke-linejoin="round"/>`;
+      } else if (av.mouth === "neutral") {
+        mouth = `<path d="M42 62 L58 60" stroke="#1c1917" stroke-width="3" stroke-linecap="round"/>`;
+      } else if (av.mouth === "wow") {
+        mouth = `<circle cx="50" cy="63" r="4.8" fill="#1c1917"/>`;
+      }
+
+      let acc = "";
+      if (av.accessory === "glasses") {
+        acc = `<circle cx="40" cy="48" r="8.5" fill="none" stroke="#1c1917" stroke-width="2.5"/><circle cx="60" cy="48" r="8.5" fill="none" stroke="#1c1917" stroke-width="2.5"/><path d="M48.5 48 L51.5 48" stroke="#1c1917" stroke-width="2.5"/>`;
+      } else if (av.accessory === "sunglasses") {
+        acc = `<rect x="30" y="42" width="18" height="12" rx="4" fill="#111827"/><rect x="52" y="42" width="18" height="12" rx="4" fill="#111827"/><path d="M48 47 L52 47" stroke="#111827" stroke-width="3"/>`;
+      } else if (av.accessory === "mustache") {
+        acc = `<path d="M36 58 Q43 52 50 56 Q57 52 64 58 Q57 61 50 58 Q43 61 36 58 Z" fill="${hc}"/>`;
+      } else if (av.accessory === "blush") {
+        acc = `<circle cx="33" cy="56" r="4.2" fill="#f43f5e" opacity="0.35"/><circle cx="67" cy="56" r="4.2" fill="#f43f5e" opacity="0.35"/>`;
+      }
+
+      return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <rect width="100" height="100" fill="${bg}"/>
+        ${hairBack}
+        <path d="M22 100 C22 76, 78 76, 78 100 Z" fill="#ffffff" opacity="0.24"/>
+        <circle cx="50" cy="50" r="24" fill="${skin}"/>
+        ${hairFront}
+        ${eyes}
+        ${acc}
+        ${mouth}
+      </svg>`;
+    }
+
+    function renderAvatarInner(user) {
+      if (!user) return "??";
+      if (user.avatar && user.avatar.mode === "svg") {
+        return buildAvatarSvg({ ...defaultAvatar(user.color), ...user.avatar, bg: user.avatar.bg || user.color });
+      }
+      return escapeHtml(user.initials || "??");
+    }
+
+    function avatarSpanHtml(user, extraClass = "") {
+      const bg = (user && user.avatar && user.avatar.bg) || (user && user.color) || "#94a3b8";
+      return `<span class="avatar ${extraClass}" style="background:${bg}">${renderAvatarInner(user)}</span>`;
+    }
+
+    function updateHeaderUser() {
+      const av = document.getElementById("header-avatar");
+      av.style.background = (currentUser.avatar && currentUser.avatar.bg) || currentUser.color;
+      av.innerHTML = renderAvatarInner(currentUser);
+      document.getElementById("header-name").textContent = currentUser.name;
+    }
+
+    // =========================================================================
+    // AUTH Y CARGA
+    // =========================================================================
     async function ensureDefaultAdmin() {
       const adminRef = doc(db, COL_USERS, "admin");
       const snap = await getDoc(adminRef);
@@ -478,7 +797,8 @@
           initials: "AD",
           color: "#4f46e5",
           role: "admin",
-          passHash
+          passHash,
+          avatar: defaultAvatar("#4f46e5")
         });
       }
     }
@@ -547,11 +867,7 @@
       document.getElementById("login-view").classList.add("hidden");
       document.getElementById("app-view").classList.remove("hidden");
 
-      const av = document.getElementById("header-avatar");
-      av.textContent = currentUser.initials;
-      av.style.background = currentUser.color;
-      document.getElementById("header-name").textContent = currentUser.name;
-
+      updateHeaderUser();
       const adminBtn = document.getElementById("tab-admin-btn");
       if (currentUser.role === "admin") adminBtn.classList.remove("hidden");
       else adminBtn.classList.add("hidden");
@@ -559,6 +875,7 @@
       document.getElementById("ch-date").value = getTodayStr();
       renderChallenge();
       renderCalendar();
+      loadProfileEditor();
       renderAdminUsers();
     }
 
@@ -575,25 +892,32 @@
       }
     })();
 
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const tab = btn.dataset.tab;
-        ["hoy", "calendario", "admin"].forEach(id => {
-          document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
-        });
-        if (tab === "calendario") renderCalendar();
-        if (tab === "hoy") renderChallenge();
-        if (tab === "admin") renderAdminUsers();
+    // =========================================================================
+    // NAVEGACIÓN
+    // =========================================================================
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      ["hoy", "calendario", "perfil", "admin"].forEach(id => {
+        document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
       });
-    });
+      if (tab === "calendario") renderCalendar();
+      if (tab === "hoy") renderChallenge();
+      if (tab === "perfil") loadProfileEditor();
+      if (tab === "admin") renderAdminUsers();
+    }
 
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById("profile-pill-btn").addEventListener("click", () => switchTab("perfil"));
     document.getElementById("back-today-btn").addEventListener("click", () => {
       activeDate = getTodayStr();
       renderChallenge();
     });
 
+    // =========================================================================
+    // RETO DIARIO
+    // =========================================================================
     function renderChallenge() {
       const isToday = activeDate === getTodayStr();
       document.getElementById("active-date-label").textContent = isToday
@@ -606,11 +930,11 @@
 
       if (!ch) {
         container.innerHTML = `
-          <div class="card" style="text-align:center; padding:36px 20px;">
-            <div style="font-size:2rem; margin-bottom:8px;">🌤️</div>
-            <h3>No hay reto programado para este día</h3>
-            <p class="muted" style="margin-top:6px;">
-              ${currentUser.role === "admin" ? "Ve a la pestaña <b>Admin</b> para crear uno." : "Descanso por hoy. ¡Vuelve mañana!"}
+          <div class="card" style="text-align:center; padding:42px 20px;">
+            <div style="font-size:2.4rem; margin-bottom:8px;">🌤️</div>
+            <h3 style="margin-bottom:6px;">No hay reto programado para este día</h3>
+            <p class="muted">
+              ${currentUser.role === "admin" ? "Ve a la pestaña <b>Admin</b> para programar uno." : "Descanso por hoy. ¡Vuelve mañana!"}
             </p>
           </div>`;
         return;
@@ -626,21 +950,21 @@
         const selected = myResp ? myResp.text : "";
         bodyHtml += `<div class="vote-grid">` + userList.map(u => `
           <button type="button" class="vote-option ${selected === u.username ? "selected" : ""}" data-vote="${escapeHtml(u.username)}">
-            <span class="avatar" style="background:${u.color}">${escapeHtml(u.initials)}</span>
+            ${avatarSpanHtml(u)}
             <span>${escapeHtml(u.name)}</span>
           </button>
         `).join("") + `</div>`;
 
         const entries = Object.entries(responses);
         if (entries.length) {
-          bodyHtml += `<div style="margin-top:16px;"><strong style="font-size:0.88rem;">Votos (${entries.length})</strong>`;
+          bodyHtml += `<div style="margin-top:16px;"><strong style="font-size:0.86rem;">Votos (${entries.length})</strong>`;
           bodyHtml += entries.map(([uname, r]) => {
             const author = allUsers[uname] || { name: uname, initials: "??", color: "#94a3b8" };
             const voted = allUsers[r.text] || { name: r.text };
             return `
               <div class="response-item">
                 <div class="response-author">
-                  <span class="avatar" style="background:${author.color}">${escapeHtml(author.initials)}</span>
+                  ${avatarSpanHtml(author, "avatar-sm")}
                   <span>${escapeHtml(author.name)} votó por <b>${escapeHtml(voted.name)}</b></span>
                 </div>
               </div>`;
@@ -648,20 +972,20 @@
         }
       } else if (ch.type === "pregunta") {
         bodyHtml += `
-          <form id="resp-form" style="margin-top:12px;">
+          <form id="resp-form" style="margin-top:14px;">
             <textarea id="resp-text" placeholder="Escribe tu respuesta..." required>${myResp ? escapeHtml(myResp.text) : ""}</textarea>
             <button type="submit" class="btn">${myResp ? "Actualizar mi respuesta" : "Enviar respuesta"}</button>
           </form>`;
 
         const entries = Object.entries(responses);
         if (entries.length) {
-          bodyHtml += `<div style="margin-top:16px;"><strong style="font-size:0.88rem;">Respuestas (${entries.length})</strong>`;
+          bodyHtml += `<div style="margin-top:16px;"><strong style="font-size:0.86rem;">Respuestas (${entries.length})</strong>`;
           bodyHtml += entries.map(([uname, r]) => {
             const author = allUsers[uname] || { name: uname, initials: "??", color: "#94a3b8" };
             return `
               <div class="response-item">
                 <div class="response-author">
-                  <span class="avatar" style="background:${author.color}">${escapeHtml(author.initials)}</span>
+                  ${avatarSpanHtml(author, "avatar-sm")}
                   <span>${escapeHtml(author.name)}</span>
                 </div>
                 <div>${escapeHtml(r.text)}</div>
@@ -671,7 +995,7 @@
       } else if (ch.type === "foto") {
         const unlocked = !!myResp;
         bodyHtml += `
-          <form id="photo-form" style="margin-top:12px;">
+          <form id="photo-form" style="margin-top:14px;">
             <label for="photo-input">${unlocked ? "Cambiar mi foto" : "Sube tu foto para desbloquear las de los demás"}</label>
             <input id="photo-input" type="file" accept="image/*" required />
             <input id="photo-caption" type="text" placeholder="Un pie de foto corto (opcional)" value="${myResp && myResp.caption ? escapeHtml(myResp.caption) : ""}" />
@@ -689,7 +1013,7 @@
                 ${isBlurred ? `<div class="blur-overlay">🔒<br>Sube la tuya para ver la de ${escapeHtml(author.name)}</div>` : ""}
                 <div class="photo-meta">
                   <span style="display:flex; align-items:center; gap:6px;">
-                    <span class="avatar" style="background:${author.color}; width:22px; height:22px; font-size:0.65rem;">${escapeHtml(author.initials)}</span>
+                    ${avatarSpanHtml(author, "avatar-sm")}
                     ${escapeHtml(author.name)}
                   </span>
                   <span class="muted" style="font-size:0.76rem;">${!isBlurred && r.caption ? escapeHtml(r.caption) : ""}</span>
@@ -701,16 +1025,14 @@
         const userList = Object.values(allUsers);
         bodyHtml += `<div class="checklist">` + userList.map(u => {
           const done = !!responses[u.username];
-          return `<span class="check-pill ${done ? "done" : ""}">${done ? "✓" : "○"} ${escapeHtml(u.initials)} ${escapeHtml(u.name)}</span>`;
+          return `<span class="check-pill ${done ? "done" : ""}">${avatarSpanHtml(u, "avatar-sm")} ${done ? "✓" : "○"} ${escapeHtml(u.name)}</span>`;
         }).join("") + `</div>`;
 
-        const ordered = Object.entries(responses)
-          .sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
-
+        const ordered = Object.entries(responses).sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
         bodyHtml += `<div class="story-box"><b>Inicio:</b> ${escapeHtml(ch.prompt)} `;
         ordered.forEach(([uname, r]) => {
           const author = allUsers[uname] || { color: "#94a3b8", name: uname };
-          bodyHtml += `<span class="story-segment" style="background:${author.color}18; border-bottom:2px solid ${author.color};" title="${escapeHtml(author.name)}">${escapeHtml(r.text)}</span>`;
+          bodyHtml += `<span class="story-segment" style="background:${author.color}1c; border-bottom:2px solid ${author.color};" title="${escapeHtml(author.name)}">${escapeHtml(r.text)}</span>`;
         });
         bodyHtml += `</div>`;
 
@@ -723,7 +1045,7 @@
       }
 
       container.innerHTML = `
-        <div class="card">
+        <div class="card challenge-card" style="--accent:${meta.color}">
           <span class="type-badge ${meta.cls}">${meta.label}</span>
           <h2 class="challenge-title">${escapeHtml(ch.prompt)}</h2>
           ${bodyHtml}
@@ -770,16 +1092,12 @@
       renderCalendar();
     }
 
+    // =========================================================================
+    // CALENDARIO
+    // =========================================================================
     const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
-
-    document.getElementById("prev-month").addEventListener("click", () => {
-      calCursor.setMonth(calCursor.getMonth() - 1);
-      renderCalendar();
-    });
-    document.getElementById("next-month").addEventListener("click", () => {
-      calCursor.setMonth(calCursor.getMonth() + 1);
-      renderCalendar();
-    });
+    document.getElementById("prev-month").addEventListener("click", () => { calCursor.setMonth(calCursor.getMonth() - 1); renderCalendar(); });
+    document.getElementById("next-month").addEventListener("click", () => { calCursor.setMonth(calCursor.getMonth() + 1); renderCalendar(); });
 
     function renderCalendar() {
       const year = calCursor.getFullYear();
@@ -803,12 +1121,13 @@
         const initialsHtml = respUsers.map(uname => {
           const u = allUsers[uname];
           if (!u) return "";
-          return `<span class="mini-init" style="background:${u.color}">${escapeHtml(u.initials)}</span>`;
+          const bg = (u.avatar && u.avatar.bg) || u.color;
+          return `<span class="mini-init" style="background:${bg}">${escapeHtml(u.initials)}</span>`;
         }).join("");
 
         html += `
           <div class="cal-day ${dateStr === todayStr ? "today" : ""}" data-date="${dateStr}"
-               style="${meta ? `background:${meta.color}12; border-color:${meta.color}55;` : ""}">
+               style="${meta ? `background:${meta.color}14; border-color:${meta.color}66;` : ""}">
             <div class="cal-num">
               <span>${d}</span>
               ${meta ? `<span class="cal-dot" style="background:${meta.color}"></span>` : ""}
@@ -822,11 +1141,146 @@
       grid.querySelectorAll("[data-date]").forEach(el => {
         el.addEventListener("click", () => {
           activeDate = el.dataset.date;
-          document.querySelector('[data-tab="hoy"]').click();
+          switchTab("hoy");
         });
       });
     }
 
+    // =========================================================================
+    // PERFIL Y EDITOR DE AVATAR
+    // =========================================================================
+    function renderSwatches(containerId, colors, currentVal, onPick) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = colors.map(c =>
+        `<button type="button" class="swatch ${c.toLowerCase() === (currentVal || "").toLowerCase() ? "active" : ""}" style="background:${c}" data-c="${c}"></button>`
+      ).join("");
+      el.querySelectorAll("[data-c]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          onPick(btn.dataset.c);
+          renderSwatches(containerId, colors, btn.dataset.c, onPick);
+          updateAvatarPreview();
+        });
+      });
+    }
+
+    function updateAvatarPreview() {
+      const prev = document.getElementById("pf-avatar-preview");
+      const nameVal = document.getElementById("pf-name").value.trim() || currentUser.name;
+      const initVal = (document.getElementById("pf-initials").value.trim() || currentUser.initials).toUpperCase().slice(0, 2);
+
+      document.getElementById("pf-preview-name").textContent = nameVal;
+      document.getElementById("pf-preview-user").textContent = `@${currentUser.username}`;
+
+      const isSvg = draftAvatar.mode === "svg";
+      document.getElementById("avatar-builder-controls").classList.toggle("hidden", !isSvg);
+      document.getElementById("pf-toggle-mode-btn").textContent = isSvg ? "Usar solo iniciales" : "Usar avatar dibujado";
+
+      prev.style.background = draftAvatar.bg || currentUser.color;
+      prev.innerHTML = isSvg ? buildAvatarSvg(draftAvatar) : escapeHtml(initVal);
+    }
+
+    function loadProfileEditor() {
+      if (!currentUser) return;
+      draftAvatar = { ...defaultAvatar(currentUser.color), ...(currentUser.avatar || {}) };
+      document.getElementById("pf-name").value = currentUser.name;
+      document.getElementById("pf-initials").value = currentUser.initials;
+      document.getElementById("av-hair").value = draftAvatar.hair;
+      document.getElementById("av-eyes").value = draftAvatar.eyes;
+      document.getElementById("av-accessory").value = draftAvatar.accessory;
+      document.getElementById("av-mouth").value = draftAvatar.mouth;
+
+      renderSwatches("swatches-skin", SKIN_TONES, draftAvatar.skin, c => draftAvatar.skin = c);
+      renderSwatches("swatches-hair", HAIR_COLORS, draftAvatar.hairColor, c => draftAvatar.hairColor = c);
+      renderSwatches("swatches-bg", BG_COLORS, draftAvatar.bg, c => draftAvatar.bg = c);
+      updateAvatarPreview();
+    }
+
+    ["pf-name", "pf-initials"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updateAvatarPreview);
+    });
+    ["av-hair", "av-eyes", "av-accessory", "av-mouth"].forEach(id => {
+      const key = id.replace("av-", "");
+      document.getElementById(id).addEventListener("change", e => {
+        draftAvatar[key] = e.target.value;
+        updateAvatarPreview();
+      });
+    });
+
+    document.getElementById("pf-toggle-mode-btn").addEventListener("click", () => {
+      draftAvatar.mode = draftAvatar.mode === "svg" ? "initials" : "svg";
+      updateAvatarPreview();
+    });
+
+    document.getElementById("pf-random-avatar-btn").addEventListener("click", () => {
+      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+      draftAvatar = {
+        mode: "svg",
+        skin: pick(SKIN_TONES),
+        hair: pick(["short", "curly", "long", "bun", "cap", "none"]),
+        hairColor: pick(HAIR_COLORS),
+        eyes: pick(["happy", "wink", "big", "cool"]),
+        mouth: pick(["smile", "grin", "neutral", "wow"]),
+        accessory: pick(["none", "glasses", "sunglasses", "mustache", "blush"]),
+        bg: pick(BG_COLORS)
+      };
+      document.getElementById("av-hair").value = draftAvatar.hair;
+      document.getElementById("av-eyes").value = draftAvatar.eyes;
+      document.getElementById("av-accessory").value = draftAvatar.accessory;
+      document.getElementById("av-mouth").value = draftAvatar.mouth;
+      renderSwatches("swatches-skin", SKIN_TONES, draftAvatar.skin, c => draftAvatar.skin = c);
+      renderSwatches("swatches-hair", HAIR_COLORS, draftAvatar.hairColor, c => draftAvatar.hairColor = c);
+      renderSwatches("swatches-bg", BG_COLORS, draftAvatar.bg, c => draftAvatar.bg = c);
+      updateAvatarPreview();
+    });
+
+    document.getElementById("profile-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("pf-name").value.trim();
+      const initials = document.getElementById("pf-initials").value.trim().toUpperCase().slice(0, 2);
+      if (!name || !initials) return;
+
+      const updated = {
+        name,
+        initials,
+        color: draftAvatar.bg || currentUser.color,
+        avatar: { ...draftAvatar }
+      };
+
+      try {
+        await updateDoc(doc(db, COL_USERS, currentUser.username), updated);
+        currentUser = { ...currentUser, ...updated };
+        allUsers[currentUser.username] = currentUser;
+        updateHeaderUser();
+        renderChallenge();
+        renderCalendar();
+        showToast("¡Perfil y avatar guardados!");
+      } catch (err) {
+        console.error(err);
+        showToast(`Error (${err.code || "firestore"}): ${err.message}`);
+      }
+    });
+
+    document.getElementById("profile-password-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const curPass = document.getElementById("pf-pass-current").value;
+      const newPass = document.getElementById("pf-pass-new").value;
+
+      const curHash = await hashPassword(curPass);
+      if (curHash !== currentUser.passHash) {
+        showToast("La contraseña actual no coincide");
+        return;
+      }
+      const newHash = await hashPassword(newPass);
+      await updateDoc(doc(db, COL_USERS, currentUser.username), { passHash: newHash });
+      currentUser.passHash = newHash;
+      allUsers[currentUser.username].passHash = newHash;
+      e.target.reset();
+      showToast("Contraseña actualizada");
+    });
+
+    // =========================================================================
+    // ADMIN
+    // =========================================================================
     document.getElementById("random-idea-btn").addEventListener("click", () => {
       const idea = IDEAS[Math.floor(Math.random() * IDEAS.length)];
       document.getElementById("ch-type").value = idea.type;
@@ -840,11 +1294,7 @@
       const type = document.getElementById("ch-type").value;
       const prompt = document.getElementById("ch-prompt").value.trim();
 
-      if (!dateStr || !prompt) {
-        showToast("Rellena la fecha y el enunciado");
-        return;
-      }
-
+      if (!dateStr || !prompt) return;
       btn.disabled = true;
       const prevText = btn.textContent;
       btn.textContent = "Guardando...";
@@ -897,16 +1347,14 @@
       }
 
       const passHash = pass ? await hashPassword(pass) : existing.passHash;
-      const userObj = { username, name, initials, color, role, passHash };
+      const avatar = existing && existing.avatar ? { ...existing.avatar, bg: color } : defaultAvatar(color);
+      const userObj = { username, name, initials, color, role, passHash, avatar };
       await setDoc(doc(db, COL_USERS, username), userObj);
       allUsers[username] = userObj;
 
       if (currentUser && currentUser.username === username) {
         currentUser = userObj;
-        document.getElementById("header-name").textContent = currentUser.name;
-        const av = document.getElementById("header-avatar");
-        av.textContent = currentUser.initials;
-        av.style.background = currentUser.color;
+        updateHeaderUser();
       }
 
       const wasEditing = !!editingUsername;
@@ -935,8 +1383,8 @@
 
       list.innerHTML = users.map(u => `
         <div class="user-row">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span class="avatar" style="background:${u.color}">${escapeHtml(u.initials)}</span>
+          <div style="display:flex; align-items:center; gap:9px;">
+            ${avatarSpanHtml(u)}
             <div>
               <div style="font-weight:700; font-size:0.9rem;">${escapeHtml(u.name)} <span class="muted">(@${escapeHtml(u.username)})</span></div>
               <div class="muted" style="font-size:0.75rem;">${u.role === "admin" ? "Administrador" : "Miembro"}</div>
@@ -972,7 +1420,7 @@
           document.getElementById("u-password").required = false;
           document.getElementById("u-password").placeholder = "Dejar vacío para mantener la actual";
           document.getElementById("u-password-label").textContent = "Nueva contraseña (opcional)";
-          document.getElementById("u-color").value = u.color || "#0ea5e9";
+          document.getElementById("u-color").value = (u.avatar && u.avatar.bg) || u.color || "#0284c7";
           document.getElementById("u-role").value = u.role || "member";
           document.getElementById("admin-user-form-title").textContent = `✏️ Editando a @${uname}`;
           document.getElementById("admin-user-submit").textContent = "Guardar cambios";
